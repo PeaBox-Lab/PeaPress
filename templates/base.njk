@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ site.title }}{% endblock %}</title>
+  {% if page.description %}<meta name="description" content="{{ page.description }}">{% endif %}
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <a href="/" class="site-title">{{ site.title }}</a>
+      <nav class="site-nav">
+        {% for p in collections.pages %}<a href="{{ p.url }}">{{ p.title }}</a>{% endfor %}
+        {% for p in collections.posts %}<a href="{{ p.url }}">{{ p.title }}</a>{% endfor %}
+      </nav>
+    </div>
+  </header>
+  <main class="site-content container">
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="site-footer">
+    <p>&copy; {{ site.author }} — Built with PeaPress</p>
+  </footer>
+</body>
+</html>

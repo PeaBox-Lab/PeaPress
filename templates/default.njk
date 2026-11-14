@@ -1,0 +1,7 @@
+{% extends "base.njk" %}
+{% block title %}{% if page.url == '/' %}{{ site.title }}{% else %}{{ page.title or site.title }}{% endif %}{% endblock %}
+{% block content %}
+<article class="page-content">
+  <div class="content">{{ content | safe }}</div>
+</article>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends "base.njk" %}
+{% block title %}{{ page.title or collections[collection].length + ' posts' }} · {{ site.title }}{% endblock %}
+{% block content %}
+<section class="collection">
+  <h1>{{ page.title or collections[collection].name or collection }}</h1>
+  <ul class="post-list">
+    {% for post in collections[collection] %}
+    <li>
+      <a href="{{ post.url }}">{{ post.title }}</a>
+      {% if post.date %}<time datetime="{{ post.date }}">{{ post.date }}</time>{% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endblock %}
