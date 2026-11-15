@@ -5,6 +5,7 @@
  *   peapress build [siteDir]    - Build the static site
  *   peapress dev [siteDir]      - Watch mode + dev server
  *   peapress new <name> [collection] - Create a new content page
+ *   peapress ai --prompt "..." --title "..." --collection posts  - AI-generate content
  */
 const fs = require('fs');
 const path = require('path');
@@ -18,16 +19,19 @@ Usage:
   peapress build [siteDir]     Build the site into dist/
   peapress dev [siteDir]       Watch src/ and rebuild + serve
   peapress new <name> [collection]  Create a new content page
+  peapress ai --prompt "..." --title "..." --collection posts  Generate content with AI
 
 Commands:
   build    Render all content into static HTML
   dev      Rebuild on change and serve locally
   new      Scaffold a new content file
+  ai       Generate new content via OpenAI
 
 Examples:
   peapress build
   peapress dev
   peapress new blog/my-post posts
+  peapress ai --prompt "Why static sites are fast" --title "Why Static Sites Are Fast" --collection posts --tags performance
 `;
 
 async function main() {
@@ -97,6 +101,46 @@ async function main() {
       contentIndex = JSON.parse(fs.readFileSync(searchJson, 'utf8')).entries || [];
     }
     await startMcpServer(contentIndex);
+    return;
+  }
+
+  if (command === 'ai') {
+    const fs = require('fs');
+    const path = require('path');
+    const { generateMarkdown } = require('./lib/ai');
+    const flagMap = {};
+    const positional = [];
+    for (let i = 1; i < args.length; i++) {
+      const a = args[i];
+      if (a.startsWith('--')) {
+        const key = a.replace(/^--/, '').replace(/-/g, '');
+        const next = args[i + 1];
+        if (next && !next.startsWith('--')) {
+          flagMap[key] = next;
+          i++;
+        } else {
+          flagMap[key] = 'true';
+        }
+      } else {
+        positional.push(a);
+      }
+    }
+    const prompt = flagMap.prompt || positional[0] || '';
+    const title = flagMap.title || positional[1] || 'Generated Post';
+    const collection = flagMap.collection || positional[2] || 'posts';
+    const tags = (flagMap.tags || '').split(',').map((s) => s.trim()).filter(Boolean);
+    if (!prompt) {
+      console.error('Usage: peapress ai --prompt "..." --title "..." --collection posts [--tags a,b]');
+      process.exit(1);
+    }
+    const { content, frontmatter } = await generateMarkdown({ prompt, title, collection, tags });
+    const contentDir = findContentDirForNew(process.cwd());
+    const dir = path.join(contentDir, ...String(collection).split('/').filter(Boolean));
+    fs.mkdirSync(dir, { recursive: true });
+    const slug = String(title).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    const filePath = path.join(dir, slug + '.md');
+    fs.writeFileSync(filePath, frontmatter + '\n' + content);
+    console.log(`AI content generated and written to ${path.relative(process.cwd(), filePath)}`);
     return;
   }
 

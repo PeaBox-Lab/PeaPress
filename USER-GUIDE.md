@@ -37,6 +37,7 @@ Output goes to `dist/` — deployable to any static host (Netlify, Vercel, Cloud
 | `peapress build` | Build the site into `dist/` |
 | `peapress dev` | Watch mode + dev server at `http://localhost:8080` |
 | `peapress new <name> [collection]` | Scaffold a new content file |
+| `peapress ai --prompt "..." --title "..." --collection posts [--tags a,b]` | Generate new content via AI |
 | `peapress --help` | Show help |
 
 ---
@@ -91,6 +92,7 @@ dist/                → generated output
 - **Builder** (`lib/builder.js`): core pipeline; generates feeds, sitemap, robots, search index, llms, mcp, budgets.
 - **Renderer** (`lib/renderer.js`): template resolution + JSON-LD generation.
 - **Parser** (`lib/parser.js`): frontmatter + markdown; returns `slug`, `url`, `collection`, `draft`, `excerpt`, `description`, `categories`.
+- **AI** (`lib/ai.js`): OpenAI-powered content generation used by `peapress ai`.
 
 ### Environment variables / config
 - `config.yaml` → `site`, `pagination`, `theme`, `budgets`, `plugins`.
@@ -160,8 +162,52 @@ Git-backed CMS pointed at `src/` (`base_dir: /src`). Update `backend.repo` to yo
 ### CI (GitHub Actions)
 `.github/workflows/deploy.yml` — build + deploy `dist/` to GitHub Pages.
 
-### AI / agents
-- `dist/llms.txt`, `dist/llms-full.txt`, `dist/mcp.json`.
+### AI Integration Guide
+
+PeaPress includes built-in AI tooling so you can generate site content via automation using your own OpenAI API key.
+
+### Set up your API key
+
+Set your OpenAI API key as an environment variable:
+
+```bash
+export OPENAI_API_KEY=sk-...
+```
+
+On Windows (PowerShell):
+```powershell
+$env:OPENAI_API_KEY = "sk-..."
+```
+
+You can also add it to `config.yaml` under `ai.apiKey`.
+
+### Generate content with AI
+
+```bash
+peapress ai --prompt "Why static sites are fast" \
+            --title "Why Static Sites Are Fast" \
+            --collection posts \
+            --tags performance,webdev
+```
+
+| Flag | Purpose |
+|------|---------|
+| `--prompt` | Topic to generate content about |
+| `--title` | Page title |
+| `--collection` | Content collection (default: `posts`) |
+| `--tags` | Comma-separated tags |
+
+This calls the OpenAI Chat Completions API, writes YAML frontmatter + Markdown to a new file under `src/<collection>/`, ready for `peapress build`.
+
+### End-to-end AI workflow
+
+1. Set `OPENAI_API_KEY`
+2. `peapress ai --prompt "..." --title "..." --collection posts`
+3. `node peapress.js dev` — preview generated content
+4. `node peapress.js build` — deploy-ready site
+
+### AI output artifacts (for LLMs & agents)
+- `dist/llms.txt`, `dist/llms-full.txt`, `dist/mcp.json` — machine-readable site content.
 
 ---
 
