@@ -51,5 +51,13 @@
           async>
     </script>
   {% endif %}
+  {% if page.form %}
+  <form class="peapress-form" method="post" action="{{ page.form.endpoint }}">
+    {% for f in page.form.fields %}
+    <input type="{{ f.type or 'text' }}" name="{{ f.name }}" placeholder="{{ f.label }}" {% if f.required %}required{% endif %} />
+    {% endfor %}
+    <button type="submit">Send</button>
+  </form>
+  {% endif %}
 </body>
 </html>
