@@ -1,0 +1,51 @@
+{% extends "base.njk" %}
+{% block title %}Search · {{ site.title }}{% endblock %}
+{% block content %}
+<section class="search">
+  <h1>Search</h1>
+  <input id="pea-search-input" type="search" placeholder="Search the site..." autocomplete="off" />
+  <ul id="pea-search-results" class="post-list"></ul>
+</section>
+<script>
+  function runSearch() {
+    var input = document.getElementById('pea-search-input');
+    var results = document.getElementById('pea-search-results');
+    var query = (input && input.value || '').trim().toLowerCase();
+    results.innerHTML = '';
+    if (!query) return;
+    var data = window.__PEA_SEARCH_INDEX__ || [];
+    var hits = [];
+    for (var i = 0; i < data.length; i++) {
+      var entry = data[i];
+      var haystack = ((entry.title || '') + ' ' + (entry.excerpt || '') + ' ' + (entry.content || '')).toLowerCase();
+      if (haystack.indexOf(query) !== -1) {
+        hits.push(entry);
+      }
+    }
+    for (var j = 0; j < hits.length; j++) {
+      var hit = hits[j];
+      var li = document.createElement('li');
+      var a = document.createElement('a');
+      a.href = hit.url;
+      a.textContent = hit.title;
+      li.appendChild(a);
+      if (hit.date) {
+        var t = document.createElement('time');
+        t.dateTime = hit.date;
+        t.textContent = hit.date;
+        li.appendChild(t);
+      }
+      results.appendChild(li);
+    }
+  }
+  document.addEventById('pea-search-input').addEventListener('input', runSearch);
+</script>
+<script>
+  fetch('/search.json')
+    .then(function (r) { return r.json(); })
+    .then(function (data) {
+      window.__PEA_SEARCH_INDEX__ = data.entries || [];
+    })
+    .catch(function () { window.__PEA_SEARCH_INDEX__ = []; });
+</script>
+{% endblock %}

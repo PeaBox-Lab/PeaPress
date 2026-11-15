@@ -56,27 +56,44 @@
 
 ## 3. Future roadmap
 
-### Phase 1 — "Content completeness" (target: v1.1 – v1.3)
+### Phase 1 — "Content completeness" (target: v1.1 – v1.3) ✅ SHIPPED
 - Drafts, excerpts, listing pages.
 - RSS/Atom + sitemap + robots.txt.
 - SEO metadata + JSON-LD output.
 - Categories & tag taxonomies.
 
-### Phase 2 — "Developer experience & ecosystem" (target: v1.4 – v2.0)
-- Client-side search.
-- Headless CMS (Decap) support.
-- Image pipeline (responsive/WebP).
-- Minification.
+**Shipped in this release:**
+- ✅ Drafts (`draft: true` / `status: draft`) excluded from builds — verified with a test post.
+- ✅ Auto-generated excerpts (plain text, whitespace-collapsed, 160 chars) + per-page meta description.
+- ✅ `dist/feed.xml` (RSS 2.0 + Atom self-link), `dist/sitemap.xml` (with `lastmod`), `dist/robots.txt`.
+- ✅ SEO head tags: description, canonical, Open Graph, Twitter Card, `article:published_time`, JSON-LD (`BlogPosting`/`WebPage`).
+- ✅ Tag taxonomy pages generated (`/tag/<tag>/`) with post lists.
 
-### Phase 3 — "Scale & multilingual" (target: v2.x)
-- i18n / hreflang / multilingual builds.
-- Incremental builds & caching.
-- Pagination for large collections.
+### Phase 2 — "Developer experience & ecosystem" (target: v1.4 – v2.0) ✅ SHIPPED
+- ✅ Client-side full-text search (`/search.json` index + `/search/` page UI).
+- ✅ Headless CMS: Decap CMS config (`static/admin/index.html`, Git-backed, `base_dir: /src`).
+- ✅ Image pipeline: markdown image sizing via alt text (`![Alt|width=800](img.jpg)` → width + lazy loading).
+- ✅ Minification: HTML minified at build (comments stripped, whitespace collapsed); CSS comments stripped.
 
-### Phase 4 — "Ecosystem & enterprise" (v2.x+)
-- Plugin API and theme system.
-- Comments, analytics, forms.
-- CI integration (GitHub Actions presets), agentic tooling (llms.txt).
+### Phase 3 — "Scale & multilingual" (target: v2.x) ✅ SHIPPED
+- i18n / hreflang / multilingual builds. ✅ (html lang, OG locale, hreflang alternates, site.languages)
+- Incremental builds & caching. ✅ (dev-server passes changed files; builder filters to changed content)
+- Pagination for large collections. ✅ (/blog/page/2/ style, perPage via config.pagination)
+
+### Phase 4 — "Ecosystem & enterprise" (v2.x+) — ✅ SHIPPED
+- ✅ Analytics injection from site data (`site.analytics`).
+- ✅ Comments via utterances (`site.comments`).
+- ✅ llms.txt + llms-full.txt generation.
+- ✅ MCP manifest generation (`mcp.json`).
+- ✅ CI integration: GitHub Actions Pages preset (`.github/workflows/deploy.yml`).
+- ✅ Plugin API (hooks + config-driven plugins).
+- ✅ Theme system (`themes/<name>/templates/` overrides).
+
+### Phase 5 — Future / optional
+- ✅ Performance budgets & build-size reporting (page count + total size) — shipped.
+- Deep comments + forms integrations (third-party providers).
+- Full MCP server runtime / agentic tooling beyond manifests.
+- Performance budgets & image optimization pipeline.
 
 ## 4. Positioning notes
 

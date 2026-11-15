@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PeaPress CMS</title>
+  <script src="https://unpkg.com/@decaporg/decap-cms-core@latest/dist/decap-cms-core.js"></script>
+  <script src="https://unpkg.com/@decaporg/decap-cms-git-gateway@latest/dist/decap-cms-git-gateway.js"></script>
+  <script src="https://unpkg.com/@decaporg/decap-cms-github@latest/dist/decap-cms-github.js"></script>
+</head>
+<body>
+  <script>
+    CMS.init({
+      backend: {
+        name: 'github',
+        repo: 'YOUR_USERNAME/YOUR_REPO',
+        branch: 'main',
+        base_dir: '/src',
+      },
+      media_folder: '/static/uploads',
+      public_folder: '/uploads',
+      collections: [
+        {
+          name: 'posts',
+          label: 'Posts',
+          folder: 'src/blog',
+          create: true,
+          slug: '{{slug}}',
+          fields: [
+            { name: 'title', label: 'Title', required: true },
+            { name: 'date', label: 'Date', required: true },
+            { name: 'tags', label: 'Tags', field: { type: 'list', required: false } },
+            { name: 'draft', label: 'Draft', field: { type: 'boolean', required: false } },
+            { name: 'body', label: 'Body', field: { type: 'markdown' } },
+          ],
+        },
+        {
+          name: 'pages',
+          label: 'Pages',
+          folder: 'src',
+          create: true,
+          slug: '{{slug}}',
+          fields: [
+            { name: 'title', label: 'Title', required: true },
+            { name: 'slug', label: 'Slug', required: true },
+            { name: 'body', label: 'Body', field: { type: 'markdown' } },
+          ],
+        },
+      ],
+    });
+  </script>
+</body>
+</html>

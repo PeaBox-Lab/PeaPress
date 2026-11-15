@@ -3,6 +3,13 @@
     "title": "PeaPress",
     "tagline": "Just a simple static site generator",
     "author": "Rajesh",
-    "baseUrl": "http://localhost:8080"
+    "baseUrl": "http://localhost:8080",
+    "languages": ["en", "es"],
+    "comments": {
+      "provider": "utterances",
+      "repo": "Rajesh/PeaPress",
+      "issueTerm": "pathname",
+      "theme": "github-light"
+    }
   }
 }
