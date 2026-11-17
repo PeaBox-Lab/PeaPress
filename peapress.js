@@ -1,49 +1,44 @@
 #!/usr/bin/env node
-/**
- * PeaPress CLI
- * Usage:
- *   peapress build [siteDir]    - Build the static site
- *   peapress dev [siteDir]      - Watch mode + dev server
- *   peapress new <name> [collection] - Create a new content page
- *   peapress ai --prompt "..." --title "..." --collection posts  - AI-generate content
- */
 const fs = require('fs');
 const path = require('path');
 const { build } = require('./lib/builder');
 const { loadConfig } = require('./lib/config');
+const { buildMultiSite, loadMultiSiteConfig } = require('./lib/sites');
 
 const HELP = `
-PeaPress - A simple static site generator (like Grav, Astro, Eleventy)
+PeaPress - A simple static site generator
 
 Usage:
   peapress build [siteDir]     Build the site into dist/
   peapress dev [siteDir]       Watch src/ and rebuild + serve
   peapress new <name> [collection]  Create a new content page
   peapress ai --prompt "..." --title "..." --collection posts  Generate content with AI
+  peapress multi [siteDir]     Build multiple sites from sites.yaml
 
 Commands:
   build    Render all content into static HTML
   dev      Rebuild on change and serve locally
   new      Scaffold a new content file
   ai       Generate new content via OpenAI
+  multi    Build multiple sites defined in sites.yaml
 
 Examples:
   peapress build
   peapress dev
   peapress new blog/my-post posts
   peapress ai --prompt "Why static sites are fast" --title "Why Static Sites Are Fast" --collection posts --tags performance
+  peapress multi
 `;
-
 async function main() {
   const args = process.argv.slice(2);
   const command = args[0];
   const siteDir = path.resolve(args[1] || process.cwd());
-
+  
   if (command === '--help' || command === '-h' || command === 'help') {
     console.log(HELP);
     return;
   }
-
+  
   if (command === 'new') {
     const name = args[1];
     const collection = args[2] || 'pages';
@@ -76,21 +71,20 @@ async function main() {
     console.log(`Created ${path.relative(process.cwd(), filePath)}`);
     return;
   }
-
+  
   if (command === 'build') {
     const result = await build({ siteDir });
     console.log(`\n✨ PeaPress built ${result.pages.length} page(s) into ${path.relative(process.cwd(), result.outputDir)}`);
     return;
   }
-
+  
   if (command === 'dev') {
     const { startDevServer } = require('./lib/dev-server');
     const server = await startDevServer({ siteDir });
-    // keep alive
     setInterval(() => {}, 10000);
     return;
   }
-
+  
   if (command === 'mcp') {
     const fs = require('fs');
     const path = require('path');
@@ -103,7 +97,7 @@ async function main() {
     await startMcpServer(contentIndex);
     return;
   }
-
+  
   if (command === 'ai') {
     const fs = require('fs');
     const path = require('path');
@@ -143,7 +137,17 @@ async function main() {
     console.log(`AI content generated and written to ${path.relative(process.cwd(), filePath)}`);
     return;
   }
-
+  
+  if (command === 'multi') {
+    const fs = require('fs');
+    const path = require('path');
+    const { buildMultiSite } = require('./lib/sites');
+    const siteDir = process.cwd();
+    const results = await buildMultiSite(path.resolve(siteDir));
+    console.log(JSON.stringify(results, null, 2));
+    return;
+  }
+  
   console.log(HELP);
   process.exit(1);
 }

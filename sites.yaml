@@ -1,0 +1,32 @@
+sites:
+  home:
+    name: home
+    site:
+      title: "Home Page"
+      tagline: "Welcome to the home page"
+      author: "PeaPress"
+      baseUrl: "http://localhost:8080"
+    theme: "clean"
+    pagination:
+      perPage: 5
+    outputDir: "dist/home"
+  blog:
+    name: blog
+    site:
+      title: "Blog"
+      tagline: "Blog posts and articles"
+      author: "PeaPress"
+      baseUrl: "http://localhost:8080"
+    theme: "aurora"
+    pagination:
+      perPage: 5
+    outputDir: "dist/blog"
+  contact:
+    name: contact
+    site:
+      title: "Contact Us"
+      tagline: "Contact information and form"
+      author: "PeaPress"
+      baseUrl: "http://localhost:8080"
+    theme: "midnight"
+    outputDir: "dist/contact"
