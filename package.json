@@ -1,7 +1,7 @@
 {
   "name": "peapress",
-  "version": "1.0.0",
-  "description": "A simple flat-file static site generator inspired by Grav, Astro and Eleventy",
+  "version": "2.0.0",
+  "description": "A modern, AI/MCP-ready flat-file static site generator with themes, plugins, multi-site, and fast CLI DX",
   "main": "peapress.js",
   "bin": {
     "peapress": "peapress.js"
@@ -9,7 +9,12 @@
   "scripts": {
     "build": "node peapress.js build",
     "dev": "node peapress.js dev",
-    "serve": "node peapress.js serve"
+    "validate": "node peapress.js validate",
+    "doctor": "node peapress.js doctor",
+    "audit": "node peapress.js audit",
+    "smoke": "node peapress.js smoke",
+    "test": "node peapress.js smoke",
+    "multi": "node peapress.js multi"
   },
   "keywords": [
     "static-site-generator",

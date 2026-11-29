@@ -38,7 +38,7 @@
       results.appendChild(li);
     }
   }
-  document.addEventById('pea-search-input').addEventListener('input', runSearch);
+  document.getElementById('pea-search-input').addEventListener('input', runSearch);
 </script>
 <script>
   fetch('/search.json')

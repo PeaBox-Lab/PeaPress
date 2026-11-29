@@ -1,113 +1,110 @@
 # PeaPress
 
-A simple static site generator, inspired by [Grav](https://getgrav.org),
-[Astro](https://astro.build) and [Eleventy](https://www.11ty.dev).
+A modern, file-based static site generator built for **speed, simplicity, and developer experience**.
 
-PeaPress takes **Markdown files with YAML frontmatter** as content, renders
-them through **Nunjucks templates with layouts**, and outputs clean static
-HTML into `dist/`.
+PeaPress turns Markdown + YAML frontmatter into production-ready static sites with SEO, search, feeds, image optimization, AI content generation, MCP output, themes, plugins, and multi-site builds — with zero database and minimal config.
 
-## Features
+## Why PeaPress
 
-- 📝 Markdown content with YAML frontmatter (`title`, `date`, `slug`, `tags`, …)
-- 🧩 Nunjucks templates with layout inheritance (`{% extends %}`)
-- 📚 Collections — group posts by frontmatter or directory (e.g. `/blog/`)
-- ⚡ Clean static output with pretty URLs (`/blog/hello-world/` → `dist/blog/hello-world/index.html`)
-- 🔁 Watch mode with dev server
-- 🎨 Static asset copying (`static/` or `src/assets/`)
+- **Simple by default**: Markdown files, Nunjucks templates, plain config.
+- **Modern output**: SEO meta, Open Graph, JSON-LD, sitemap, RSS, robots, llms.txt, MCP manifest, search index.
+- **Dev friendly**: fast CLI, dev server, draft mode, validation, theme scaffolding.
+- **Extensible**: plugin hooks, theme overrides, multi-site builds.
+- **Ready for AI workflows**: `peapress ai` for content generation + MCP/llms artifacts for agents.
 
 ## Quick Start
 
 ```bash
-# Install dependencies
 npm install
-
-# Build the site
 node peapress.js build
-
-# Or use the npm scripts
-npm run build
-
-# Watch + dev server
 node peapress.js dev
 ```
 
-The generated site is in `dist/`. Any static host (Netlify, Vercel, GitHub
-Pages, S3, Apache, nginx…) can serve it.
-
-## Usage
-
-### Content
-
-Create Markdown files anywhere under `src/` (or `content/`, `pages/`, `posts/`):
-
-```markdown
----
-title: My Post
-date: 2026-01-15
-slug: /blog/my-post/
-collection: posts
-tags: [demo]
----
-
-# Hello
-
-Write **Markdown** here. HTML is allowed too.
-```
-
-- `slug` / `url` / `permalink` control the output URL.
-- `collection` groups content (defaults to the parent folder name).
-- Listing pages use `template: list` and iterate over a collection.
-
-### Templates
-
-Templates live in `templates/` and use Nunjucks. `base.njk` is the HTML shell
-with `{% block content %}` etc. Page templates extend it:
-
-```nunjucks
-{% extends "base.njk" %}
-{% block content %}
-  {{ content | safe }}
-{% endblock %}
-```
-
-Set `layout` or `template` in frontmatter to pick a template:
-
-- `layout: post` → uses `templates/post.njk`
-- `template: list` → uses `templates/list.njk`
-
-### Site data
-
-Add JSON/YAML data files in `src/_data/`:
-
-- `src/_data/site.json` → global site data (`site.title`, `site.author`, …)
-- Any other file groups data by name (e.g. `_data/blog.json` → `blog`).
-
-## Project Structure
-
-```
-peapress.js          # CLI entry
-lib/
-  builder.js         # scan → parse → render → write
-  parser.js          # frontmatter + markdown
-  renderer.js        # nunjucks rendering
-  config.js          # site configuration
-  dev-server.js     # watch + serve
-templates/           # nunjucks templates
-src/                 # content + _data
-  index.md
-  about.md
-  blog/
-  _data/site.json
-static/              # static assets (css, images…)
-dist/                # generated output (gitignored)
-```
+Generated site is in `dist/`. Serve it on any static host (Netlify, Vercel, GitHub Pages, Cloudflare Pages, S3, nginx).
 
 ## CLI
 
 ```bash
-peapress build [dir]     # build the site
-peapress dev [dir]       # watch + dev server on :8080
-peapress new <name> [collection]  # scaffold a new content file
-peapress --help
+peapress build [siteDir] [--drafts] [--json]    # Build static site
+peapress dev [siteDir]                          # Watch + local server
+peapress new <name> [collection]                # Scaffold content
+peapress ai --prompt "..." --title "..." --collection posts [--tags a,b]
+peapress multi [siteDir]                        # Build sites from sites.yaml
+peapress validate [siteDir] [--strict] [--json] # Content/frontmatter/link checks
+peapress audit [siteDir] [--json]               # Audit dist/ SEO/a11y basics
+peapress doctor [siteDir]                       # Environment/project health
+peapress smoke [siteDir]                        # Quick smoke tests
+peapress mcp [siteDir]                          # Start MCP stdio content server
+peapress theme <name>                           # Scaffold themes/<name>
 ```
+
+## Content Model
+
+```md
+---
+title: Hello World
+date: 2026-11-28
+slug: /blog/hello-world/
+collection: posts
+tags: [demo]
+draft: false
+description: Optional SEO description
+---
+
+# Hello
+```
+
+Key frontmatter: `title`, `date`, `slug/url/permalink`, `collection`, `tags`, `draft/status`, `description/excerpt`, `layout/template`, `lang`, `form`.
+
+## What You Get
+
+- **Content**: Markdown + frontmatter, drafts, excerpts, tags, collections, pagination
+- **SEO**: canonical, OG/Twitter, JSON-LD, sitemap, robots, RSS, SEO/a11y audit
+- **DX**: dev server, incremental content rebuilds, validation, doctor, smoke tests, theme scaffolding
+- **Performance**: HTML minify, image optimization to WebP `<picture>` srcset, build budgets, build manifest
+- **Ecosystem**: async plugin hooks, themes, analytics/comments hooks, Decap CMS config, redirects/404
+- **AI/Agents**: `llms.txt`, `llms-full.txt`, `mcp.json`, MCP server (`list_pages/search/get_page`, resource read), AI content command
+- **Scale**: multi-site builds via `sites.yaml` with config overrides
+
+## Themes
+
+Built-in themes: `clean`, `aurora`, `midnight`. Set in `config.yaml`:
+
+```yaml
+theme: midnight
+```
+
+Create your own:
+
+```bash
+peapress theme sunset
+```
+
+## Plugins
+
+```yaml
+plugins:
+  - ./plugins/my-plugin.js
+```
+
+Plugin hooks (async): `build:before`, `content:afterParse`, `page:beforeRender`, `page:afterRender`, `build:after`, `build:done`. File-path or config-object plugins supported.
+
+## Multi-Site
+
+Define `sites.yaml` and run `peapress multi` to build multiple branded/configured sites from shared content.
+
+## Project Structure
+
+```text
+peapress.js
+lib/            # builder, parser, renderer, config, plugins, dev-server, ai, mcp-server, image, sites, validate, theme
+templates/      # base templates
+themes/         # theme overrides
+src/            # content + _data
+static/         # static assets
+dist/           # build output
+```
+
+## Status
+
+Build verified: `node peapress.js build` and `node peapress.js multi` pass. See `USER-GUIDE.md` and `ROADMAP.md` for details.
