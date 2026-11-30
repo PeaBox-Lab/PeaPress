@@ -1,0 +1,7 @@
+{
+  "name": "docs",
+  "label": "Docs",
+  "description": "Documentation layout with a sticky sidebar, compact typography and blue accents.",
+  "accent": "#2563eb",
+  "version": "1.0.0"
+}

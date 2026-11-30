@@ -1,0 +1,7 @@
+{
+  "name": "clean",
+  "label": "Clean",
+  "description": "Minimal black-and-white layout with tight spacing and no gradients.",
+  "accent": "#111827",
+  "version": "1.0.0"
+}

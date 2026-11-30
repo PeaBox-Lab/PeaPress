@@ -1,17 +1,26 @@
 {% extends "base.njk" %}
-{% block title %}{{ page.title or collections[collection].length + ' posts' }} · {{ site.title }}{% endblock %}
+{% block title %}{{ page.title or 'Collection' }} · {{ site.title }}{% endblock %}
 {% block content %}
+{% set posts = items or collections[collection] or [] %}
+{% if not posts.length %}{% set posts = collections.tags[collection] or collections.tags[page.tag] or [] %}{% endif %}
 <section class="collection">
-  <h1>{{ page.title or collections[collection].length + ' posts' }}</h1>
-  {% set posts = items or collections[collection] or [] %}
-  {% if not posts or not posts.length %}{% set posts = collections.tags[collection] or collections.tags[page.tag] or [] %}{% endif %}
-  <ul class="post-list">
+  <header class="section-heading">
+    <div>
+      <span class="eyebrow">Collection</span>
+      <h1>{{ page.title or 'Collection' }}</h1>
+    </div>
+    <a href="/search/">Search posts &rarr;</a>
+  </header>
+
+  <div class="card-grid">
     {% for post in posts %}
-    <li>
-      <a href="{{ post.url }}">{{ post.title }}</a>
-      {% if post.date %}<time datetime="{{ post.date }}">{{ post.date }}</time>{% endif %}
-    </li>
+    <article class="card">
+      <span class="card-meta">{% if post.date %}<time datetime="{{ post.date }}">{{ post.date }}</time>{% else %}Article{% endif %}</span>
+      <h2><a href="{{ post.url }}">{{ post.title }}</a></h2>
+      {% if post.excerpt %}<p>{{ post.excerpt }}</p>{% endif %}
+      {% if post.tags %}<span class="tags">{% for t in post.tags %}<span class="tag">#{{ t }}</span>{% endfor %}</span>{% endif %}
+    </article>
     {% endfor %}
-  </ul>
+  </div>
 </section>
 {% endblock %}

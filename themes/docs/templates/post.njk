@@ -1,0 +1,23 @@
+{% extends "base.njk" %}
+{% block content %}
+<div class="docs-layout">
+  <aside class="docs-sidebar">
+    <span class="eyebrow">Contents</span>
+    <nav aria-label="Documentation pages">
+      <a href="/">Overview</a>
+      {% for p in collections.pages %}<a href="{{ p.url }}">{{ p.title }}</a>{% endfor %}
+      {% for p in collections.posts %}<a href="{{ p.url }}">{{ p.title }}</a>{% endfor %}
+    </nav>
+  </aside>
+  <article class="docs-main prose">
+    <span class="eyebrow">{{ page.collection or 'Article' }}</span>
+    <h1>{{ page.title }}</h1>
+    <div class="post-meta">
+      {% if page.date %}<time datetime="{{ page.date }}">{{ page.date }}</time>{% endif %}
+      <span>{{ readingTime }} min read</span>
+    </div>
+    {{ content | safe }}
+    <footer class="post-footer"><a href="/">&larr; Back to overview</a></footer>
+  </article>
+</div>
+{% endblock %}

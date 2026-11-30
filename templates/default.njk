@@ -1,7 +1,38 @@
 {% extends "base.njk" %}
-{% block title %}{% if page.url == '/' %}{{ site.title }}{% else %}{{ page.title or site.title }}{% endif %}{% endblock %}
+{% block title %}{{ page.title or site.title }} · {{ site.title }}{% endblock %}
 {% block content %}
-<article class="page-content">
-  <div class="content">{{ content | safe }}</div>
-</article>
+<section class="hero">
+  <span class="eyebrow">{{ site.tagline or 'Welcome' }}</span>
+  <h1>{{ page.title or site.title }}</h1>
+  {% if page.description %}<p>{{ page.description }}</p>{% else %}<p>{{ site.tagline or 'A fast, file-based website built with PeaPress.' }}</p>{% endif %}
+  <div class="hero-actions">
+    {% if collections.posts and collections.posts.length %}<a class="btn" href="/blog/">Explore the blog</a>{% endif %}
+    {% for p in collections.pages %}
+      {% if loop.index0 < 2 %}<a class="btn btn-ghost" href="{{ p.url }}">{{ p.title }}</a>{% endif %}
+    {% endfor %}
+  </div>
+</section>
+
+<div class="prose">{{ content | safe }}</div>
+
+{% if collections.posts and collections.posts.length %}
+<section class="section">
+  <div class="section-heading">
+    <h2>Latest writing</h2>
+    <a href="/blog/">All posts &rarr;</a>
+  </div>
+  <div class="card-grid">
+    {% for post in collections.posts %}
+      {% if loop.index0 < 3 %}
+      <article class="card">
+        <span class="card-meta">{% if post.date %}<time datetime="{{ post.date }}">{{ post.date }}</time>{% else %}Article{% endif %}</span>
+        <h3><a href="{{ post.url }}">{{ post.title }}</a></h3>
+        {% if post.excerpt %}<p>{{ post.excerpt }}</p>{% endif %}
+        <a href="{{ post.url }}" aria-label="Read {{ post.title }}">Read more &rarr;</a>
+      </article>
+      {% endif %}
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
 {% endblock %}

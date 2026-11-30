@@ -2,28 +2,33 @@
 {% block title %}Search · {{ site.title }}{% endblock %}
 {% block content %}
 <section class="search">
+  <span class="eyebrow">Find something</span>
   <h1>Search</h1>
-  <input id="pea-search-input" type="search" placeholder="Search the site..." autocomplete="off" />
+  <div class="search-box">
+    <input id="pea-search-input" type="search" placeholder="Search the site…" autocomplete="off" aria-label="Search the site" />
+    <span class="card-meta" id="pea-search-count" aria-live="polite"></span>
+  </div>
   <ul id="pea-search-results" class="post-list"></ul>
+  <p id="pea-search-empty" class="card-meta" hidden>No results yet. Start typing above.</p>
 </section>
 <script>
   function runSearch() {
     var input = document.getElementById('pea-search-input');
     var results = document.getElementById('pea-search-results');
+    var count = document.getElementById('pea-search-count');
+    var empty = document.getElementById('pea-search-empty');
     var query = (input && input.value || '').trim().toLowerCase();
     results.innerHTML = '';
-    if (!query) return;
+    count.textContent = '';
+    if (!query) { empty.hidden = false; return; }
+    empty.hidden = true;
     var data = window.__PEA_SEARCH_INDEX__ || [];
-    var hits = [];
-    for (var i = 0; i < data.length; i++) {
-      var entry = data[i];
+    var hits = data.filter(function (entry) {
       var haystack = ((entry.title || '') + ' ' + (entry.excerpt || '') + ' ' + (entry.content || '')).toLowerCase();
-      if (haystack.indexOf(query) !== -1) {
-        hits.push(entry);
-      }
-    }
-    for (var j = 0; j < hits.length; j++) {
-      var hit = hits[j];
+      return haystack.indexOf(query) !== -1;
+    });
+    count.textContent = hits.length + ' result' + (hits.length === 1 ? '' : 's');
+    hits.slice(0, 30).forEach(function (hit) {
       var li = document.createElement('li');
       var a = document.createElement('a');
       a.href = hit.url;
@@ -36,15 +41,14 @@
         li.appendChild(t);
       }
       results.appendChild(li);
-    }
+    });
   }
   document.getElementById('pea-search-input').addEventListener('input', runSearch);
-</script>
-<script>
   fetch('/search.json')
     .then(function (r) { return r.json(); })
     .then(function (data) {
       window.__PEA_SEARCH_INDEX__ = data.entries || [];
+      runSearch();
     })
     .catch(function () { window.__PEA_SEARCH_INDEX__ = []; });
 </script>

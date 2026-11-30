@@ -22,10 +22,18 @@ A comprehensive guide for developers, content editors, and integrators building 
 ## 1. Getting Started
 
 ### Prerequisites
-- Node.js 18+
-- npm
+- Node.js 18+ (install once from https://nodejs.org/, choose LTS)
 
-### Install & build
+### Fastest start (recommended)
+
+**Windows:** double-click `start.bat`.
+**Linux/macOS:** run `chmod +x start.sh` once, then `./start.sh` (or `bash start.sh`).
+
+The launcher installs dependencies on first run only, rebuilds only if `dist/` is stale, starts a server, and opens the browser at `http://localhost:8080`. Later launches are near-instant. Pass `--dev` for live rebuild while editing, `--no-browser` to suppress the browser tab, or `setup` to install + build and exit.
+
+Equivalent terminal commands: `npm start`, `npm run dev`, `npm run setup`.
+
+### Manual install & build
 ```bash
 npm install
 node peapress.js build
@@ -37,6 +45,8 @@ Output goes to `dist/` — deployable to any static host (Netlify, Vercel, Cloud
 
 | Command | Description |
 |---|---|
+| `peapress start` / `peapress serve` | One-click: install if needed, build if stale, serve + open browser |
+| `peapress setup` | Install + build once, then exit |
 | `peapress build` | Build the site into `dist/` |
 | `peapress dev` | Watch mode + dev server at `http://localhost:8080` |
 | `peapress new <name> [collection]` | Scaffold a new content file |
@@ -88,7 +98,8 @@ lib/dev-server.js   → chokidar watcher + HTTP server
 lib/image.js        → responsive WebP optimization (srcset + <picture>)
 lib/ai.js           → OpenAI content generation (peapress ai)
 lib/mcp-server.js   → stdio MCP server (list_pages, search tools/resources)
-templates/           → Nunjucks themes (clean, aurora, midnight)
+templates/           → modern Starter theme (templates + theme.css design system)
+themes/              → installable theme catalog (clean, aurora, midnight, editorial, docs, portfolio)
 src/                 → content + _data
 static/              → static assets
 dist/                → generated output
@@ -101,6 +112,7 @@ dist/                → generated output
 - **Image** (`lib/image.js`): responsive WebP variants + `<picture>` srcset replacement
 - **AI** (`lib/ai.js`): OpenAI Chat Completions; used by `peapress ai`
 - **MCP** (`lib/mcp-server.js`): stdio MCP server; tools `list_pages`, `search`; resources `site://page/...`
+- **Themes** (`lib/themes.js`, `lib/theme.js`): bundled theme catalog, `theme install/use/list`, custom theme scaffolding
 
 ### Environment variables / config
 - `config.yaml` → `site`, `pagination`, `theme`, `budgets`, `plugins`, `ai.apiKey`
@@ -156,9 +168,22 @@ Override width per-image with the `|width=N` suffix in Markdown.
 
 ### Editing workflow
 1. Edit `src/**/*.md`
-2. `node peapress.js dev` → auto rebuild + serve
+2. `start.bat --dev` (Windows) or `./start.sh --dev` (Linux/macOS) → auto rebuild + serve + browser
 3. Preview at `http://localhost:8080`
 4. `node peapress.js build` → deploy-ready `dist/`
+
+Tip: for simply viewing an already-built site, use `start.bat` / `./start.sh` without `--dev` — it skips the watcher and any unnecessary rebuild, so the site opens almost immediately.
+
+### Themes
+The modern Starter theme is used by default. Install additional themes at any time:
+
+```bash
+node peapress.js theme list
+node peapress.js theme install editorial --use
+node peapress.js build
+```
+
+Switch or create themes with `theme use <name>` and `theme new <name>`. Themes inherit Starter templates and override `theme.css` tokens; see `THEMES.md` for the full catalog and customization details.
 
 ### Contact form
 Frontmatter `form: {endpoint, fields[]}` renders `<form class="peapress-form">` with inputs + submit button.
@@ -368,7 +393,7 @@ This builds each site defined in `sites.yaml` into its own output directory unde
 | `site.tagline` | Site tagline |
 | `site.author` | Author name |
 | `site.baseUrl` | Base URL for canonical links |
-| `theme` | Theme name (`clean`, `aurora`, `midnight`, or custom) |
+| `theme` | Theme name (`default`, `clean`, `aurora`, `midnight`, `editorial`, `docs`, `portfolio`, or custom) |
 | `pagination.perPage` | Posts per page |
 | `outputDir` | Output directory (relative to repo root) |
 | `plugins` | Site-specific plugin list |

@@ -1,11 +1,26 @@
 {% extends "base.njk" %}
 {% block title %}{% if page.title %}{{ page.title }} · {{ site.title }}{% else %}{{ site.title }}{% endif %}{% endblock %}
 {% block content %}
-<article class="post-content">
-  <div class="post-meta">
-    {% if page.date %}<time datetime="{{ page.date }}">{{ page.date }}</time>{% endif %}
-    {% if page.tags %}<span class="post-tags">{% for t in page.tags %}<a href="/?tag={{ t }}">#{{ t }}</a>{% endfor %}</span>{% endif %}
-  </div>
-  <div class="content">{{ content | safe }}</div>
+<article class="post">
+  <header class="post-header">
+    <span class="eyebrow">{{ page.collection or 'Article' }}</span>
+    <h1>{{ page.title }}</h1>
+    {% if page.description %}<p class="post-lede">{{ page.description }}</p>{% endif %}
+    <div class="post-meta">
+      {% if page.date %}<time datetime="{{ page.date }}">{{ page.date }}</time>{% endif %}
+      <span>{{ readingTime }} min read</span>
+      {% if page.tags %}
+      <span class="tags">
+        {% for t in page.tags %}<a class="tag" href="/tag/{{ t }}/">#{{ t }}</a>{% endfor %}
+      </span>
+      {% endif %}
+    </div>
+  </header>
+
+  <div class="prose">{{ content | safe }}</div>
+
+  <footer class="post-footer">
+    <a href="/blog/">&larr; Back to all posts</a>
+  </footer>
 </article>
 {% endblock %}

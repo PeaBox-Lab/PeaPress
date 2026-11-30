@@ -1,0 +1,20 @@
+@import url('/theme-base.css');
+:root {
+  color-scheme: dark;
+  --bg: #080b14;
+  --surface: #101626;
+  --surface-2: #17203a;
+  --text: #e8edff;
+  --muted: #94a0c0;
+  --border: #1f2a47;
+  --accent: #60a5fa;
+  --accent-strong: #93c5fd;
+  --accent-soft: #152347;
+  --hero-from: #0d1836;
+  --hero-to: #17133a;
+  --shadow: 0 16px 40px rgba(0,0,0,.45);
+  --radius: 18px;
+}
+.theme-midnight .hero::after { background: radial-gradient(circle, rgba(96,165,250,.3), transparent 70%); }
+.theme-midnight .brand-mark { background: linear-gradient(135deg, #2563eb, #7c3aed); color: #fff; }
+.theme-midnight .site-footer { background: #0b1120; }

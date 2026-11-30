@@ -1,0 +1,20 @@
+@import url('/theme-base.css');
+:root {
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --surface-2: #f5f5f5;
+  --text: #171717;
+  --muted: #666666;
+  --border: #e5e5e5;
+  --accent: #171717;
+  --accent-strong: #000000;
+  --accent-soft: #f3f4f6;
+  --hero-from: #fafafa;
+  --hero-to: #ffffff;
+  --shadow: 0 4px 16px rgba(0,0,0,.05);
+  --radius: 10px;
+  --max-width: 980px;
+}
+.theme-clean .hero::after { display: none; }
+.theme-clean .brand-mark { background: #171717; }
+.theme-clean .site-header { backdrop-filter: none; }

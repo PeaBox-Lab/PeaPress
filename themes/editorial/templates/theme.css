@@ -1,0 +1,30 @@
+@import url('/theme-base.css');
+:root {
+  --bg: #fbf8f3;
+  --surface: #ffffff;
+  --surface-2: #f4ede3;
+  --text: #241c17;
+  --muted: #6f6258;
+  --border: #e7ddd1;
+  --accent: #c2410c;
+  --accent-strong: #9a3412;
+  --accent-soft: #ffedd5;
+  --hero-from: #f6e7d2;
+  --hero-to: #fdf6ec;
+  --heading-font: Georgia, "Times New Roman", serif;
+  --radius: 6px;
+  --radius-sm: 4px;
+  --max-width: 1080px;
+  --shadow: 0 8px 28px rgba(80, 50, 20, .08);
+}
+.theme-editorial .hero { border-radius: 0; border-inline: 0; box-shadow: none; background: linear-gradient(180deg, var(--hero-from), var(--bg)); }
+.theme-editorial .hero::after { display: none; }
+.theme-editorial .hero h1 { font-size: clamp(2.6rem, 7vw, 4.6rem); font-weight: 500; }
+.theme-editorial .eyebrow { border-radius: 0; letter-spacing: .16em; }
+.theme-editorial .brand-mark { border-radius: 4px; background: var(--accent); }
+.theme-editorial .card { border-radius: 0; box-shadow: none; border-top: 3px solid var(--text); }
+.theme-editorial .card:first-child { border-top-color: var(--accent); }
+.theme-editorial .post-list li { border-radius: 0; box-shadow: none; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg:#171310; --surface:#211b17; --surface-2:#2b241e; --text:#f6efe6; --muted:#c0ab98; --border:#3a3027; --accent:#fb923c; --accent-strong:#fdba74; --accent-soft:#402a18; --hero-from:#2b1d12; --hero-to:#171310; }
+}

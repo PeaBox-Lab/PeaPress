@@ -1,0 +1,18 @@
+{% extends "base.njk" %}
+{% block content %}
+<div class="docs-layout">
+  <aside class="docs-sidebar">
+    <span class="eyebrow">Contents</span>
+    <nav aria-label="Documentation pages">
+      <a href="/">Overview</a>
+      {% for p in collections.pages %}<a href="{{ p.url }}">{{ p.title }}</a>{% endfor %}
+      {% for p in collections.posts %}<a href="{{ p.url }}">{{ p.title }}</a>{% endfor %}
+    </nav>
+  </aside>
+  <article class="docs-main prose">
+    <h1>{{ page.title or site.title }}</h1>
+    {% if page.description %}<p class="post-lede">{{ page.description }}</p>{% endif %}
+    {{ content | safe }}
+  </article>
+</div>
+{% endblock %}

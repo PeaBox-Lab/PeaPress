@@ -1,38 +1,46 @@
 #!/usr/bin/env node
 const fs = require('fs');
 const path = require('path');
-const { build } = require('./lib/builder');
-const { loadConfig } = require('./lib/config');
-const { buildMultiSite, loadMultiSiteConfig } = require('./lib/sites');
 
 const HELP = `
 PeaPress - A simple static site generator
 
 Usage:
+  peapress start [siteDir] [--dev] [--no-browser]  One-click: install if needed, build if stale, serve + open browser
+  peapress serve [siteDir]             Same as start (instant preview of dist/)
+  peapress setup [siteDir]             Install dependencies + build once, then exit
   peapress build [siteDir] [--drafts] [--json]  Build the site into dist/
   peapress dev [siteDir]               Watch src/ and rebuild + serve
   peapress new <name> [collection]     Create a new content page
   peapress ai --prompt "..." --title "..." --collection posts  Generate content with AI
   peapress multi [siteDir]             Build multiple sites from sites.yaml
   peapress validate [siteDir] [--strict] [--json]  Check content for common issues
-  peapress theme <name>                Scaffold a new theme
+  peapress theme list                 List available + installed themes
+  peapress theme install <name> --use Install a bundled theme and activate it
+  peapress theme use <name>           Switch the active theme
+  peapress theme new <name>           Scaffold a custom theme
   peapress doctor [siteDir]            Check environment and project health
   peapress audit [siteDir] [--json]    Audit built HTML for SEO/a11y basics
   peapress smoke [siteDir]             Run smoke tests
 
 Commands:
+  start     Fastest way to view the site (auto-install + auto-build + browser)
+  serve     Alias for start
+  setup     Install + build without starting a server
   build     Render all content into static HTML
   dev       Rebuild on change and serve locally
   new       Scaffold a new content file
   ai        Generate new content via OpenAI
   multi     Build multiple sites defined in sites.yaml
   validate  Audit content/frontmatter/links
-  theme     Create a starter theme in themes/<name>/
+  theme     List, install, activate or scaffold themes
   doctor    Diagnose environment/config/content setup
   audit     Audit dist/ output for SEO/a11y issues
   smoke     Run quick smoke tests
 
 Examples:
+  peapress start                       Open website instantly (first run installs)
+  peapress start --dev                 Preview with live rebuild while editing
   peapress build
   peapress build --drafts
   peapress dev
@@ -52,7 +60,19 @@ async function main() {
     console.log(HELP);
     return;
   }
-  
+
+  if (command === 'start' || command === 'serve' || command === 'dev' || command === 'setup') {
+    const { start } = require('./lib/launcher');
+    const isSetupArg = command !== 'setup' && positional[0] === 'setup';
+    await start({
+      siteDir: isSetupArg ? path.resolve(positional[1] || process.cwd()) : siteDir,
+      dev: command === 'dev' || args.includes('--dev'),
+      noBrowser: args.includes('--no-browser'),
+      setupOnly: command === 'setup' || isSetupArg,
+    });
+    return;
+  }
+
   if (command === 'new') {
     const name = args[1];
     const collection = args[2] || 'pages';
@@ -87,6 +107,7 @@ async function main() {
   }
   
   if (command === 'build') {
+    const { build } = require('./lib/builder');
     const includeDrafts = args.includes('--drafts');
     const json = args.includes('--json');
     const result = await build({ siteDir, includeDrafts });
@@ -103,13 +124,6 @@ async function main() {
       }
     }
     if (result.errors && result.errors.length) process.exitCode = 1;
-    return;
-  }
-  
-  if (command === 'dev') {
-    const { startDevServer } = require('./lib/dev-server');
-    await startDevServer({ siteDir });
-    setInterval(() => {}, 10000);
     return;
   }
   
@@ -191,11 +205,51 @@ async function main() {
   }
 
   if (command === 'theme') {
-    const name = positional[1] || args[1];
-    if (!name || name.startsWith('--')) { console.error('Usage: peapress theme <name>'); process.exit(1); }
+    const sub = args[1] || 'list';
+    const targetDir = resolveThemeSiteDir(args);
+    const catalog = require('./lib/themes');
+
+    if (sub === 'list' || sub === '--help' || sub === '-h') {
+      console.log(catalog.formatThemeList(catalog.listThemes(targetDir), catalog.getActiveTheme(targetDir)));
+      return;
+    }
+
+    const nameArg = args.slice(2).find((a) => {
+      if (a.startsWith('--')) return false;
+      try { return !fs.statSync(a).isDirectory(); } catch { return true; }
+    });
+
+    if (sub === 'install') {
+      if (!nameArg) { console.error('Usage: peapress theme install <name> [--use] [--force] [siteDir]'); process.exit(1); }
+      try {
+        const result = catalog.installTheme(targetDir, nameArg, { use: args.includes('--use'), force: args.includes('--force') });
+        if (result.action === 'installed') console.log(`Installed theme "${result.name}" into ${path.relative(targetDir, result.destination)}.`);
+        else if (result.action === 'activated') console.log(`Theme "${result.name}" is now active.`);
+        else console.log(`Theme "${result.name}" is already available.`);
+        if (result.action === 'installed' && !args.includes('--use')) console.log(`Activate it with: peapress theme use ${result.name}`);
+        if (args.includes('--use')) console.log(`Run peapress build to apply it.`);
+      } catch (e) {
+        console.error(e.message);
+        process.exit(1);
+      }
+      return;
+    }
+
+    if (sub === 'use') {
+      if (!nameArg) { console.error('Usage: peapress theme use <name> [siteDir]'); process.exit(1); }
+      const configPath = catalog.setTheme(targetDir, nameArg);
+      console.log(`Active theme set to "${nameArg}" in ${path.relative(targetDir, configPath)}. Run peapress build to apply it.`);
+      return;
+    }
+
+    const newName = sub === 'new' ? nameArg : sub;
+    if (!newName || newName.startsWith('--')) {
+      console.error('Usage: peapress theme list | install <name> | use <name> | new <name>');
+      process.exit(1);
+    }
     const { scaffoldTheme } = require('./lib/theme');
-    const out = scaffoldTheme(process.cwd(), name);
-    console.log(`Created theme at ${path.relative(process.cwd(), out)}`);
+    const out = scaffoldTheme(targetDir, newName);
+    console.log(`Created theme at ${path.relative(targetDir, out)}. Edit ${path.relative(targetDir, path.join(out, 'templates', 'theme.css'))} to style it.`);
     return;
   }
 
@@ -234,6 +288,14 @@ async function main() {
 
   console.log(HELP);
   process.exit(1);
+}
+
+function resolveThemeSiteDir(args) {
+  const last = args[args.length - 1];
+  if (last && !last.startsWith('--')) {
+    try { if (fs.statSync(last).isDirectory()) return path.resolve(last); } catch {}
+  }
+  return process.cwd();
 }
 
 function findContentDirForNew(siteDir) {

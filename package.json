@@ -7,6 +7,10 @@
     "peapress": "peapress.js"
   },
   "scripts": {
+    "start": "node peapress.js start",
+    "serve": "node peapress.js start",
+    "setup": "node peapress.js setup",
+    "theme": "node peapress.js theme list",
     "build": "node peapress.js build",
     "dev": "node peapress.js dev",
     "validate": "node peapress.js validate",
