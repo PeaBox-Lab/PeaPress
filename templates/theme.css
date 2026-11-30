@@ -176,6 +176,7 @@ p { margin: 0 0 1.1em; }
 .prose pre code { background: none; padding: 0; color: inherit; }
 .prose table { width: 100%; border-collapse: collapse; }
 .prose th, .prose td { padding: .6rem .8rem; border-bottom: 1px solid var(--border); text-align: left; }
+.prose > a[id] { display: block; scroll-margin-top: 90px; }
 
 /* Post */
 .post-header { max-width: 80ch; margin-bottom: 2rem; }
