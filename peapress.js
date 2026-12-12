@@ -9,7 +9,7 @@ Usage:
   peapress start [siteDir] [--dev] [--no-browser]  One-click: install if needed, build if stale, serve + open browser
   peapress serve [siteDir]             Same as start (instant preview of dist/)
   peapress setup [siteDir]             Install dependencies + build once, then exit
-  peapress build [siteDir] [--drafts] [--json]  Build the site into dist/
+  peapress build [siteDir] [--drafts] [--json] [--no-images]  Build the site into dist/
   peapress dev [siteDir]               Watch src/ and rebuild + serve
   peapress new <name> [collection]     Create a new content page
   peapress ai --prompt "..." --title "..." --collection posts  Generate content with AI
@@ -115,7 +115,8 @@ async function main() {
     const { build } = require('./lib/builder');
     const includeDrafts = args.includes('--drafts');
     const json = args.includes('--json');
-    const result = await build({ siteDir, includeDrafts });
+    const skipImages = args.includes('--no-images');
+    const result = await build({ siteDir, includeDrafts, skipImages });
     if (json) {
       console.log(JSON.stringify({ pages: result.pages.length, outputDir: result.outputDir, errors: result.errors, budgets: result.budgets, incremental: !!result.incremental }, null, 2));
     } else {

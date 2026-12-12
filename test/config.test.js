@@ -30,9 +30,10 @@ test('merges config.yaml over defaults and applies overrides', async (t) => {
 test('warns about invalid config values instead of crashing', async (t) => {
   const dir = tempDir();
   t.after(() => cleanup(dir));
-  writeFile(dir, 'config.yaml', 'pagination:\n  perPage: -3\nplugins: nope\n');
+  writeFile(dir, 'config.yaml', 'pagination:\n  perPage: -3\nplugins: nope\nimages:\n  cacheMaxAgeDays: -1\n');
 
   const config = await loadConfig(dir);
   assert.ok(config._warnings.some((w) => w.includes('pagination.perPage')));
   assert.ok(config._warnings.some((w) => w.includes('plugins')));
+  assert.ok(config._warnings.some((w) => w.includes('images.cacheMaxAgeDays')));
 });

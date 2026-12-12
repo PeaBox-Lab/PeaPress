@@ -122,12 +122,11 @@ A code audit re-ordered the roadmap around correctness first, then capability.
 - Responsive images emit intrinsic `width`/`height` to prevent layout shift.
 - Base-path deployment support: `site.basePath` (or the path in `site.baseUrl`) prefixes every internal link, the dev server mounts `dist/` there too, and theme CSS imports stay relative.
 - Audit now crawls internal `href`/`src` targets (base-path aware), validates JSON-LD, counts `h1`s, and checks canonical/title/description quality; multi-site output moved to `dist-sites/` so it cannot clobber the main site.
+- Image pipeline controls: `build --no-images` (or `images.enabled: false`) skips optimization, and `images.cacheMaxAgeDays` prunes/regenerates stale variants.
 
 ### Next (priority order)
-1. **Path-based permalinks by default** (`blog/my-post.md` → `/blog/my-post/`) with an explicit opt-out, plus collision detection at build time.
-2. **Real i18n routing**: per-language content folders, translated URLs, per-locale sitemaps/feeds, and correct `hreflang` (today it is metadata-only).
-2. **Image cache controls**: a `--no-images` flag and date-based cache invalidation for fast CI.
-3. **Plugin/theme hardening**: typed hook payloads, plugin error isolation, and a theme manifest schema.
-4. **MCP server**: expose rendered page text (not just the search index), add `get_page` pagination and resource templates.
-5. **Audit upgrade**: optional axe-core accessibility checks and Lighthouse budget gates in CI.
-6. **Incremental build cache** keyed by content hash (today incremental is dev-server driven and re-parses every file).
+1. **Real i18n routing**: per-language content folders, translated URLs, per-locale sitemaps/feeds, and correct `hreflang` (today it is metadata-only).
+2. **Plugin/theme hardening**: typed hook payloads, plugin error isolation, and a theme manifest schema.
+3. **MCP server**: expose rendered page text (not just the search index), add `get_page` pagination and resource templates.
+4. **Audit upgrade**: optional axe-core accessibility checks and Lighthouse budget gates in CI.
+5. **Incremental build cache** keyed by content hash (today incremental is dev-server driven and re-parses every file).

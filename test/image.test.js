@@ -4,6 +4,7 @@ const fs = require('fs');
 const path = require('path');
 const sharp = require('sharp');
 const { build } = require('../lib/builder');
+const { optimizeContentImages } = require('../lib/image');
 const { tempDir, writeFile, read, cleanup } = require('./helpers');
 
 async function makePng(file, width = 32, height = 20) {
@@ -42,4 +43,27 @@ test('renders responsive <picture> markup and keeps the cache across rebuilds', 
 
   await build({ siteDir: dir });
   assert.equal(fs.readdirSync(path.join(dir, '.cache', 'images')).length, variantCount, 'rebuild must reuse cached variants');
+});
+
+test('expires old cache entries and regenerates variants', async (t) => {
+  const dir = tempDir();
+  t.after(() => cleanup(dir));
+  const srcDir = path.join(dir, 'src');
+  const outDir = path.join(dir, 'dist');
+  const cacheDir = path.join(dir, '.cache');
+  await makePng(path.join(srcDir, 'pic.png'), 32, 20);
+  const html = '<img src="pic.png" alt="Pic">';
+
+  await optimizeContentImages(html, { outDir, srcDir, cacheDir, widths: [32] });
+  const cacheFile = path.join(cacheDir, '.peapress-image-cache.json');
+  const data = JSON.parse(fs.readFileSync(cacheFile, 'utf8'));
+  for (const entry of Object.values(data.entries)) entry.at = Date.now() - 10 * 86400000;
+  fs.writeFileSync(cacheFile, JSON.stringify(data));
+
+  await optimizeContentImages(html, { outDir, srcDir, cacheDir, widths: [32], maxAgeDays: 1 });
+  const refreshed = JSON.parse(fs.readFileSync(cacheFile, 'utf8'));
+  const entries = Object.values(refreshed.entries);
+  assert.ok(entries.length > 0);
+  assert.ok(entries.every((entry) => Date.now() - entry.at < 60000), 'expired entries should be regenerated with a fresh timestamp');
+  assert.ok(fs.readdirSync(path.join(cacheDir, 'images')).length > 0);
 });

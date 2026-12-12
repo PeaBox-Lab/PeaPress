@@ -129,6 +129,19 @@ test('prefixes internal links with the deployment base path', async (t) => {
   assert.doesNotMatch(themeCss, /url\('\/theme-base\.css'\)/);
 });
 
+test('--no-images keeps plain img tags and skips the image pipeline', async (t) => {
+  const dir = tempDir();
+  t.after(() => cleanup(dir));
+  writeFile(dir, 'src/assets/pic.png', 'not really a png');
+  writeFile(dir, 'src/index.md', '---\ntitle: Home\nslug: /\n---\n\n![Pic](assets/pic.png)\n');
+
+  await build({ siteDir: dir, skipImages: true });
+  const html = read(dir, 'dist/index.html');
+  assert.match(html, /<img [^>]*src="assets\/pic\.png"/);
+  assert.doesNotMatch(html, /<picture>/);
+  assert.ok(!fs.existsSync(path.join(dir, 'dist', 'assets', 'img')));
+});
+
 test('incremental build removes output for a newly drafted page', async (t) => {
   const dir = tempDir();
   t.after(() => cleanup(dir));
