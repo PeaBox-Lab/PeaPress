@@ -271,8 +271,14 @@ async function main() {
 
   if (command === 'audit') {
     const { auditDist } = require('./lib/audit');
+    const { loadConfig, resolveBasePath } = require('./lib/config');
+    const { loadSiteData } = require('./lib/builder');
     const json = args.includes('--json');
-    const report = auditDist(path.join(siteDir, 'dist'));
+    const config = await loadConfig(siteDir);
+    const siteData = await loadSiteData(siteDir);
+    const site = { ...(config.site || {}), ...(siteData.site || {}) };
+    site.basePath = resolveBasePath(site);
+    const report = auditDist(path.join(siteDir, 'dist'), site);
     if (json) console.log(JSON.stringify(report, null, 2));
     else if (!report.issues.length) console.log(`✅ Audit passed: ${report.files} HTML file(s) checked.`);
     else {

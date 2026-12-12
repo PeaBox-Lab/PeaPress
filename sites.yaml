@@ -9,7 +9,7 @@ sites:
     theme: "clean"
     pagination:
       perPage: 5
-    outputDir: "dist/home"
+    outputDir: "dist-sites/home"
   blog:
     name: blog
     site:
@@ -20,7 +20,7 @@ sites:
     theme: "aurora"
     pagination:
       perPage: 5
-    outputDir: "dist/blog"
+    outputDir: "dist-sites/blog"
   contact:
     name: contact
     site:
@@ -29,4 +29,4 @@ sites:
       author: "PeaPress"
       baseUrl: "http://localhost:8080"
     theme: "midnight"
-    outputDir: "dist/contact"
+    outputDir: "dist-sites/contact"

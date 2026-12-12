@@ -121,6 +121,7 @@ A code audit re-ordered the roadmap around correctness first, then capability.
 - Path-based permalinks by default (`blog/post.md` → `/blog/post/`, `blog/index.md` → `/blog/`) with `permalinkStyle: file` as the opt-out, plus duplicate-URL detection at build time.
 - Responsive images emit intrinsic `width`/`height` to prevent layout shift.
 - Base-path deployment support: `site.basePath` (or the path in `site.baseUrl`) prefixes every internal link, the dev server mounts `dist/` there too, and theme CSS imports stay relative.
+- Audit now crawls internal `href`/`src` targets (base-path aware), validates JSON-LD, counts `h1`s, and checks canonical/title/description quality; multi-site output moved to `dist-sites/` so it cannot clobber the main site.
 
 ### Next (priority order)
 1. **Path-based permalinks by default** (`blog/my-post.md` → `/blog/my-post/`) with an explicit opt-out, plus collision detection at build time.
@@ -128,5 +129,5 @@ A code audit re-ordered the roadmap around correctness first, then capability.
 2. **Image cache controls**: a `--no-images` flag and date-based cache invalidation for fast CI.
 3. **Plugin/theme hardening**: typed hook payloads, plugin error isolation, and a theme manifest schema.
 4. **MCP server**: expose rendered page text (not just the search index), add `get_page` pagination and resource templates.
-5. **Audit upgrade**: optional axe-core accessibility checks, broken-link crawling of `dist/`, and Lighthouse budget gates in CI.
+5. **Audit upgrade**: optional axe-core accessibility checks and Lighthouse budget gates in CI.
 6. **Incremental build cache** keyed by content hash (today incremental is dev-server driven and re-parses every file).
