@@ -31,7 +31,7 @@
     hits.slice(0, 30).forEach(function (hit) {
       var li = document.createElement('li');
       var a = document.createElement('a');
-      a.href = hit.url;
+      a.href = '{{ site.basePath }}' + hit.url;
       a.textContent = hit.title;
       li.appendChild(a);
       if (hit.date) {
@@ -44,7 +44,7 @@
     });
   }
   document.getElementById('pea-search-input').addEventListener('input', runSearch);
-  fetch('/search.json')
+  fetch('{{ site.basePath }}/search.json')
     .then(function (r) { return r.json(); })
     .then(function (data) {
       window.__PEA_SEARCH_INDEX__ = data.entries || [];

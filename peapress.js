@@ -48,7 +48,7 @@ Examples:
   peapress ai --prompt "Why static sites are fast" --title "Why Static Sites Are Fast" --collection posts --tags performance
   peapress multi
   peapress validate
-  peapress theme sunset
+  peapress theme new sunset
 `;
 async function main() {
   const args = process.argv.slice(2);
@@ -86,7 +86,12 @@ async function main() {
     const dir = path.join(contentDir, ...fileName.split('/').slice(0, -1));
     fs.mkdirSync(dir, { recursive: true });
     const baseName = fileName.split('/').pop();
-    const slug = baseName.replace(/\.(md|markdown|txt)$/i, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    const slug = fileName
+      .replace(/\.(md|markdown|txt)$/i, '')
+      .split('/')
+      .map((part) => part.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''))
+      .filter(Boolean)
+      .join('/');
     const filePath = path.join(dir, baseName.endsWith('.md') ? baseName : baseName + '.md');
     const template = collection === 'posts' || collection === 'blog' ? 'post' : 'default';
     const frontmatter = [

@@ -7,9 +7,9 @@
   {% if page.description %}<p>{{ page.description }}</p>{% else %}<p>{{ site.tagline or 'A fast, file-based website built with PeaPress.' }}</p>{% endif %}
   <div class="hero-actions">
     {% if page.url == '/' %}<a class="btn" href="#launch">Build your site &rarr;</a>{% endif %}
-    {% if collections.posts and collections.posts.length %}<a class="btn btn-ghost" href="/blog/">Explore the blog</a>{% endif %}
+    {% if collections.posts and collections.posts.length %}<a class="btn btn-ghost" href="{{ site.basePath }}/blog/">Explore the blog</a>{% endif %}
     {% for p in collections.pages %}
-      {% if loop.index0 < 2 %}<a class="btn btn-ghost" href="{{ p.url }}">{{ p.title }}</a>{% endif %}
+      {% if loop.index0 < 2 %}<a class="btn btn-ghost" href="{{ site.basePath }}{{ p.url }}">{{ p.title }}</a>{% endif %}
     {% endfor %}
   </div>
 </section>
@@ -20,16 +20,16 @@
 <section class="section">
   <div class="section-heading">
     <h2>Latest writing</h2>
-    <a href="/blog/">All posts &rarr;</a>
+    <a href="{{ site.basePath }}/blog/">All posts &rarr;</a>
   </div>
   <div class="card-grid">
     {% for post in collections.posts %}
       {% if loop.index0 < 3 %}
       <article class="card">
         <span class="card-meta">{% if post.date %}<time datetime="{{ post.date }}">{{ post.date }}</time>{% else %}Article{% endif %}</span>
-        <h3><a href="{{ post.url }}">{{ post.title }}</a></h3>
+        <h3><a href="{{ site.basePath }}{{ post.url }}">{{ post.title }}</a></h3>
         {% if post.excerpt %}<p>{{ post.excerpt }}</p>{% endif %}
-        <a href="{{ post.url }}" aria-label="Read {{ post.title }}">Read more &rarr;</a>
+        <a href="{{ site.basePath }}{{ post.url }}" aria-label="Read {{ post.title }}">Read more &rarr;</a>
       </article>
       {% endif %}
     {% endfor %}

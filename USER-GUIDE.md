@@ -288,6 +288,16 @@ Watch targets: `src/`, `templates/`, `config.yaml`, `_data/`.
 
 Deploy to any static host. CI preset included for GitHub Pages.
 
+### Deploying under a sub-path (GitHub Pages project sites)
+
+Set `site.baseUrl` to the full public URL, including the repository path:
+
+```json
+{ "site": { "baseUrl": "https://username.github.io/PeaPress" } }
+```
+
+PeaPress derives `site.basePath` (`/PeaPress`) from it and prefixes every internal link, stylesheet, script and search request. You can also set `site.basePath` explicitly (for example `""` for the domain root) when it should differ from the `baseUrl` path. The local dev server mounts `dist/` at the same path, so previews match production.
+
 ---
 
 ## 9. AI Integration Guide
@@ -393,6 +403,7 @@ This builds each site defined in `sites.yaml` into its own output directory unde
 | `site.tagline` | Site tagline |
 | `site.author` | Author name |
 | `site.baseUrl` | Base URL for canonical links |
+| `site.basePath` | Deployment sub-path (defaults to the path in `site.baseUrl`) |
 | `theme` | Theme name (`default`, `clean`, `aurora`, `midnight`, `editorial`, `docs`, `portfolio`, or custom) |
 | `pagination.perPage` | Posts per page |
 | `outputDir` | Output directory (relative to repo root) |

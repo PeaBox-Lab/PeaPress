@@ -100,3 +100,33 @@
 - PeaPress's niche vs. the giants: simplicity of **Nunjucks + Markdown + YAML + file-based content** (Grav-like authoring) with a modern feature set (Astro/Hugo-like completeness).
 - The Git-based content model means **Decap CMS / Front Matter CMS / Tina** are the natural headless-CMS next steps — zero content migration needed.
 - Build speed is not a differentiator at PeaPress's current scale, but a simple incremental build could close the gap with Hugo over time.
+
+## 5. Audit-driven roadmap (December 2026)
+
+A code audit re-ordered the roadmap around correctness first, then capability.
+
+### ✅ Shipped in this pass (v2.1 "reliability")
+- Binary-safe static asset copying (images, fonts, PDFs were being corrupted by a UTF-8 round-trip).
+- Search index de-duplicated by URL and reduced to plain text (70 KB → ~20 KB on the starter site).
+- `llms-full.txt` now contains full page content instead of a copy of `llms.txt`.
+- RSS feed includes every writing collection (`posts`, `blog`, `articles`, `news`) and the site language.
+- Image pipeline: persistent `.cache/` survives full rebuilds, path-hashed filenames prevent collisions, and identical `<img>` tags are each rewritten.
+- Incremental builds delete outputs for pages that were deleted or turned back into drafts.
+- Nav no longer repeats Home/Search; `hreflang` is only emitted for pages with real translations.
+- JSON-LD gains canonical `url`, `mainEntityOfPage`, `dateModified`, and safe `<` escaping.
+- Build budgets come from `config.yaml`; validation no longer reports nested `index.md` files as duplicate slugs.
+- `js-yaml` declared as a direct dependency; unused `html-minifier` removed.
+- Smoke tests now cover search-index uniqueness, `llms-full` content, nav uniqueness and binary asset copying.
+- `node:test` unit/integration suite (`npm run test:unit`) for parser, config, builder, image, plugins and validate; `smoke` stays the end-to-end gate.
+- Path-based permalinks by default (`blog/post.md` → `/blog/post/`, `blog/index.md` → `/blog/`) with `permalinkStyle: file` as the opt-out, plus duplicate-URL detection at build time.
+- Responsive images emit intrinsic `width`/`height` to prevent layout shift.
+- Base-path deployment support: `site.basePath` (or the path in `site.baseUrl`) prefixes every internal link, the dev server mounts `dist/` there too, and theme CSS imports stay relative.
+
+### Next (priority order)
+1. **Path-based permalinks by default** (`blog/my-post.md` → `/blog/my-post/`) with an explicit opt-out, plus collision detection at build time.
+2. **Real i18n routing**: per-language content folders, translated URLs, per-locale sitemaps/feeds, and correct `hreflang` (today it is metadata-only).
+2. **Image cache controls**: a `--no-images` flag and date-based cache invalidation for fast CI.
+3. **Plugin/theme hardening**: typed hook payloads, plugin error isolation, and a theme manifest schema.
+4. **MCP server**: expose rendered page text (not just the search index), add `get_page` pagination and resource templates.
+5. **Audit upgrade**: optional axe-core accessibility checks, broken-link crawling of `dist/`, and Lighthouse budget gates in CI.
+6. **Incremental build cache** keyed by content hash (today incremental is dev-server driven and re-parses every file).

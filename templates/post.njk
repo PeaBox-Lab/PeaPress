@@ -11,7 +11,7 @@
       <span>{{ readingTime }} min read</span>
       {% if page.tags %}
       <span class="tags">
-        {% for t in page.tags %}<a class="tag" href="/tag/{{ t }}/">#{{ t }}</a>{% endfor %}
+        {% for t in page.tags %}<a class="tag" href="{{ site.basePath }}/tag/{{ t }}/">#{{ t }}</a>{% endfor %}
       </span>
       {% endif %}
     </div>
@@ -20,7 +20,7 @@
   <div class="prose">{{ content | safe }}</div>
 
   <footer class="post-footer">
-    <a href="/blog/">&larr; Back to all posts</a>
+    <a href="{{ site.basePath }}/blog/">&larr; Back to all posts</a>
   </footer>
 </article>
 {% endblock %}

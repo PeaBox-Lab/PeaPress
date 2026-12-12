@@ -17,7 +17,8 @@
     "doctor": "node peapress.js doctor",
     "audit": "node peapress.js audit",
     "smoke": "node peapress.js smoke",
-    "test": "node peapress.js smoke",
+    "test": "npm run test:unit && node peapress.js smoke",
+    "test:unit": "node --test test/parser.test.js test/config.test.js test/builder.test.js test/dev-server.test.js test/image.test.js test/plugins.test.js test/validate.test.js",
     "multi": "node peapress.js multi"
   },
   "keywords": [
@@ -35,7 +36,7 @@
     "chalk": "^5.3.0",
     "chokidar": "^3.6.0",
     "gray-matter": "^4.0.3",
-    "html-minifier": "^5.2.0",
+    "js-yaml": "^4.1.0",
     "markdown-it": "^14.1.0",
     "nunjucks": "^3.2.4",
     "sharp": "^0.35.5"
