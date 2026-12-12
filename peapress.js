@@ -234,6 +234,7 @@ async function main() {
         else console.log(`Theme "${result.name}" is already available.`);
         if (result.action === 'installed' && !args.includes('--use')) console.log(`Activate it with: peapress theme use ${result.name}`);
         if (args.includes('--use')) console.log(`Run peapress build to apply it.`);
+        for (const warning of result.warnings || []) console.warn(`⚠️  Theme "${result.name}": ${warning}`);
       } catch (e) {
         console.error(e.message);
         process.exit(1);
