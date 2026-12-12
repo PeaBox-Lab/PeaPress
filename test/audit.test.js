@@ -12,14 +12,14 @@ function page({ links = [], h1 = '<h1>Hi</h1>', jsonLd } = {}) {
     jsonLd || '',
     '</head><body>',
     h1,
-    ...links.map((href) => `<a href="${href}">link</a>`),
+    ...links.map((href) => `<a href="${href}">about page</a>`),
     '</body></html>',
   ].join('');
 }
 
 function makeDist(files = {}) {
   const dist = tempDir('peapress-audit-');
-  writeFile(dist, 'index.html', page({ links: ['/about/', 'https://external.example/x', '#anchor'] }));
+  writeFile(dist, 'index.html', page({ links: ['/about/', 'https://external.example/x', '#anchor'] }).replace('>link</a>', '>About page</a>'));
   writeFile(dist, 'about/index.html', page({ links: ['/'] }));
   for (const f of ['sitemap.xml', 'robots.txt', 'feed.xml']) writeFile(dist, f, 'x');
   for (const [rel, html] of Object.entries(files)) writeFile(dist, rel, html);
@@ -48,6 +48,27 @@ test('resolves links that include the deployment base path', (t) => {
   t.after(() => cleanup(dist));
   assert.ok(auditDist(dist).issues.some((i) => i.message.includes('/PeaPress/about/')));
   assert.ok(!auditDist(dist, { basePath: '/PeaPress' }).issues.some((i) => i.level === 'error'));
+});
+
+test('flags accessibility basics: heading skips, duplicate ids, unlabeled controls', (t) => {
+  const dist = makeDist({
+    'a11y/index.html': [
+      '<html lang="en"><head><title>A11y</title><meta name="description" content="x"><link rel="canonical" href="https://example.com/"></head><body>',
+      '<h1>Top</h1><h3>Skipped</h3>',
+      '<p id="dup">a</p><p id="dup">b</p>',
+      '<input type="text" id="lonely">',
+      '<button type="button"></button>',
+      '<a href="https://example.com">click here</a>',
+      '</body></html>',
+    ].join(''),
+  });
+  t.after(() => cleanup(dist));
+  const messages = auditDist(dist).issues.map((i) => i.message).join('\n');
+  assert.match(messages, /Heading level skips from h1 to h3/);
+  assert.match(messages, /Duplicate id/);
+  assert.match(messages, /without an associated label/);
+  assert.match(messages, /Button without accessible name/);
+  assert.match(messages, /Non-descriptive link text/);
 });
 
 test('flags duplicate h1, invalid JSON-LD and missing canonical', (t) => {

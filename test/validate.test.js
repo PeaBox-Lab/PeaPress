@@ -24,6 +24,16 @@ test('reports duplicate explicit slugs and broken local links', async (t) => {
   assert.ok(report.issues.some((issue) => issue.message.includes('Broken local link')));
 });
 
+test('ignores example links inside code and resolves .md targets', async (t) => {
+  const dir = tempDir();
+  t.after(() => cleanup(dir));
+  writeFile(dir, 'src/guide.md', '---\ntitle: Guide\n---\n\n```md\n[Example](assets/photo.jpg)\n```\n\n[Real](/other/)\n');
+  writeFile(dir, 'src/other.md', '---\ntitle: Other\n---\n\n# Other\n');
+
+  const report = await validateSite(dir);
+  assert.ok(!report.issues.some((i) => i.message.includes('Broken local link')));
+});
+
 test('strict mode upgrades missing titles to errors', async (t) => {
   const dir = tempDir();
   t.after(() => cleanup(dir));

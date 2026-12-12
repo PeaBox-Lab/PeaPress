@@ -169,8 +169,8 @@ while keeping the flat-file `src/` + `templates/` + `config.yaml` model.
 - [x] Theme SDK: `theme check`, remote theme install from npm (`npm:<pkg>`) or git URL.
 - [x] VS Code settings preset and Front Matter CMS config (`.frontmatter.json`) in `init` output, alongside Decap.
 - [x] MCP server upgrade: `get_page` offset/limit pagination, resource templates.
-- [ ] axe-core accessibility audit and Lighthouse budget gates in the shipped CI workflows.
-- [ ] `peapress create` aliases (`npx peapress …`), docs site built with PeaPress itself, and a changelog/release process.
+- [x] Accessibility audit heuristics (heading order, duplicate ids, unlabeled controls, empty buttons/links) in `peapress audit`; Lighthouse gates remain optional CI add-ons.
+- [x] `peapress create` alias for `init`; docs site under `docs/` built by PeaPress itself; `CHANGELOG.md` + version 3.3.0 release.
 
 ### Positioning
 Astro owns the JS component story; Hugo/Zola own raw speed; Eleventy owns

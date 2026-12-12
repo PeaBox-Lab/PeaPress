@@ -7,7 +7,7 @@ PeaPress — a simple static site generator
 Usage: peapress <command> [siteDir] [options]   ·   --site <dir> works anywhere
 
 Create
-  init <name> [--template cli|starter] [--theme <name>] [--no-install]  Scaffold a new site
+  init <name> [--template cli|starter] [--theme <name>] [--no-install]  Scaffold a new site (alias: create)
   new <path> [collection] [--force]         Create a content page
   ai --prompt "..." --title "..." [--collection posts] [--tags a,b]  Generate content with AI (needs OPENAI_API_KEY)
 
@@ -48,7 +48,7 @@ function version() {
 
 async function main() {
   const args = process.argv.slice(2);
-  const command = args[0];
+  const command = args[0] === 'create' ? 'init' : args[0]; // `create` aliases `init` (npx-friendly)
 
   if (command === '--version' || command === '-V' || command === 'version') {
     console.log(`peapress ${version()}`);
@@ -120,7 +120,8 @@ async function main() {
 
     if (sub === 'serve') {
       const { startStaticServer } = require('./lib/dev-server');
-      const server = await startStaticServer({ siteDir });
+      const targetSiteDir = resolvePublishSiteDir(args.slice(2), '__deploy_serve__');
+      const server = await startStaticServer({ siteDir: targetSiteDir });
       console.log(`\n  Production preview: ${server.url}${server.basePath}/`);
       console.log('  Press Ctrl+C to stop.\n');
       await new Promise(() => {});

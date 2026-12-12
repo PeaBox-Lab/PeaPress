@@ -52,6 +52,15 @@ test('--site flag targets another directory', (t) => {
   assert.ok(fs.existsSync(path.join(dir, 'dist', 'index.html')));
 });
 
+test('create aliases init', (t) => {
+  const dir = tempDir();
+  t.after(() => cleanup(dir));
+  const { code, out } = run(['create', 'alias-site', '--no-install'], dir);
+  assert.equal(code, 0, out);
+  const fs = require('fs');
+  assert.ok(fs.existsSync(path.join(dir, 'alias-site', 'package.json')));
+});
+
 test('doctor --json emits a parseable envelope', (t) => {
   const dir = tempDir();
   t.after(() => cleanup(dir));

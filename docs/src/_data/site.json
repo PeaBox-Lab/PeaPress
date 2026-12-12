@@ -1,0 +1,10 @@
+{
+  "site": {
+    "title": "PeaPress Docs",
+    "tagline": "Documentation for the file-based static site generator",
+    "author": "PeaPress",
+    "baseUrl": "https://peapress.example",
+    "themeToggle": true,
+    "languages": ["en"]
+  }
+}

@@ -1,0 +1,53 @@
+# Changelog
+
+All notable changes to PeaPress are documented here. Versions follow
+[major.minor.patch](https://semver.org): minor = new capability,
+patch = fixes.
+
+## 3.3.0 — Ecosystem & DX
+
+- `peapress plugin new/list` scaffolds and inventories local plugins.
+- `theme check` validates manifests/templates; remote themes install from
+  `npm:<package>` or git URLs.
+- Editor presets in `init` output (`.vscode/settings.json`,
+  `.frontmatter.json`); `peapress create` aliases `init`.
+- MCP: `get_page` character paging (`offset`/`limit`/`nextOffset`),
+  resource templates (`site://page/{slug}`).
+- Audit: accessibility heuristics (heading order, duplicate ids,
+  unlabeled controls, empty buttons/links).
+- The documentation site under `docs/` is built by PeaPress itself.
+
+## 3.2.0 — Content & i18n at scale
+
+- Real i18n routing (`src/<lang>/`, prefixed URLs, hreflang, per-language
+  feeds and `<html lang>`).
+- Typed content schemas (`config.schemas`) validated by `validate --strict` / `publish`.
+- Scheduled publishing via `publishAt` / future dates.
+- Content-hash parse cache (`.cache/parse-cache.json`) for fast rebuilds.
+- Related posts + prev/next as first-class template data.
+
+## 3.1.0 — Production correctness
+
+- Environment-aware builds (`PEAPRESS_ENV`, `environments:` overrides);
+  preview/development `robots.txt` disallows crawling.
+- CSS/JS content-hash fingerprinting with `dist/assets.json` manifest and
+  long-cache headers in every deploy adapter.
+- Redirect engine: normalization + target/chain/loop validation compiled
+  into each host target.
+- Structured build report (`dist/.peapress-report.json`).
+
+## 3.0.0 — Deploy anywhere
+
+- `peapress init` scaffolds starter/cli projects (themes honored).
+- `peapress deploy serve|config` and `peapress publish <target>` for
+  Netlify, Vercel, GitHub Pages, Cloudflare Pages and Firebase.
+- Web-component islands (`static/components/`, e.g. `pea-counter`,
+  `pea-theme-toggle` with `[data-theme]` tokens).
+
+## 2.1.0 — Reliability & revamp
+
+- Binary-safe static copying; deduplicated plain-text search index; real
+  `llms-full.txt`; multi-collection RSS; persistent image cache.
+- Path-based permalinks, duplicate-URL detection, deployment base paths.
+- `node:test` suite, grouped CLI help, `--version`, `--site`, `--json`
+  envelopes, Docker demo image.

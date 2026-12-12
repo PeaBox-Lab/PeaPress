@@ -1,0 +1,7 @@
+theme: docs
+pagination:
+  perPage: 5
+schemas:
+  posts:
+    title: { type: string, required: true }
+    date: { type: date }
