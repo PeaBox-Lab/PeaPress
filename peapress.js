@@ -112,8 +112,7 @@ async function main() {
 
   if (command === 'deploy') {
     const sub = args[1];
-    const { loadConfig, resolveBasePath } = require('./lib/config');
-    const { loadSiteData } = require('./lib/builder');
+    const { loadSite } = require('./lib/site');
 
     if (sub === 'serve') {
       const { startStaticServer } = require('./lib/dev-server');
@@ -134,10 +133,7 @@ async function main() {
         process.exit(1);
       }
       const targetSiteDir = resolvePublishSiteDir(args.slice(2), target);
-      const config = await loadConfig(targetSiteDir);
-      const siteData = await loadSiteData(targetSiteDir);
-      const site = { ...(config.site || {}), ...(siteData.site || {}) };
-      site.basePath = resolveBasePath(site);
+      const { config, site } = await loadSite(targetSiteDir);
       const outIndex = args.indexOf('--out');
       const outDir = outIndex >= 0 && args[outIndex + 1] && !args[outIndex + 1].startsWith('--') ? args[outIndex + 1] : undefined;
       const result = writeTargetConfig(targetSiteDir, target, site, config, { outDir });
@@ -162,10 +158,10 @@ async function main() {
       process.exit(1);
     }
     const siteDir = resolvePublishSiteDir(args, target);
-    const { build, loadSiteData } = require('./lib/builder');
+    const { build } = require('./lib/builder');
     const { validateSite } = require('./lib/validate');
     const { auditDist } = require('./lib/audit');
-    const { loadConfig, resolveBasePath } = require('./lib/config');
+    const { loadSite } = require('./lib/site');
     const { writeTargetConfig } = require('./lib/deploy');
 
     console.log(`Publishing ${target}…`);
@@ -181,10 +177,7 @@ async function main() {
       console.error('Build had content errors; not publishing.');
       process.exit(1);
     }
-    const config = await loadConfig(siteDir);
-    const siteData = await loadSiteData(siteDir);
-    const site = { ...(config.site || {}), ...(siteData.site || {}) };
-    site.basePath = resolveBasePath(site);
+    const { config, site } = await loadSite(siteDir);
     const audit = auditDist(path.join(siteDir, 'dist'), site);
     const errors = audit.issues.filter((i) => i.level === 'error');
     if (errors.length && !args.includes('--force')) {
@@ -207,7 +200,7 @@ async function main() {
     const collection = args[2] || 'pages';
     const siteDir = process.cwd();
     if (!name) {
-      console.error('Usage: peapress new <name> [collection]');
+      console.error('Usage: peapress new <name> [collection] [--force]');
       process.exit(1);
     }
     const fileName = name.replace(/^\/+|\/+$/g, '');
@@ -222,6 +215,10 @@ async function main() {
       .filter(Boolean)
       .join('/');
     const filePath = path.join(dir, baseName.endsWith('.md') ? baseName : baseName + '.md');
+    if (fs.existsSync(filePath) && !args.includes('--force')) {
+      console.error(`File already exists: ${path.relative(process.cwd(), filePath)} (use --force to overwrite)`);
+      process.exit(1);
+    }
     const template = collection === 'posts' || collection === 'blog' ? 'post' : 'default';
     const frontmatter = [
       '---',
@@ -402,13 +399,9 @@ async function main() {
 
   if (command === 'audit') {
     const { auditDist } = require('./lib/audit');
-    const { loadConfig, resolveBasePath } = require('./lib/config');
-    const { loadSiteData } = require('./lib/builder');
+    const { loadSite } = require('./lib/site');
     const json = args.includes('--json');
-    const config = await loadConfig(siteDir);
-    const siteData = await loadSiteData(siteDir);
-    const site = { ...(config.site || {}), ...(siteData.site || {}) };
-    site.basePath = resolveBasePath(site);
+    const { site } = await loadSite(siteDir);
     const report = auditDist(path.join(siteDir, 'dist'), site);
     if (json) console.log(JSON.stringify(report, null, 2));
     else if (!report.issues.length) console.log(`✅ Audit passed: ${report.files} HTML file(s) checked.`);

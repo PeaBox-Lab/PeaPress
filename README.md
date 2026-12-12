@@ -53,21 +53,25 @@ For manual builds, use `npm run build`. Generated site is in `dist/`. Serve it o
 ## CLI
 
 ```bash
+peapress init <name> [--template cli|starter] [--theme <name>] [--no-install]  # Scaffold a new site
 peapress start [siteDir] [--dev] [--no-browser] # Auto-install, auto-build, serve + open browser
-peapress serve [siteDir]                        # Alias for start (instant preview)
+peapress serve [siteDir]                        # Alias for start (auto-builds if stale)
 peapress setup [siteDir]                        # Install + build once, then exit
-peapress build [siteDir] [--drafts] [--json]    # Build static site
+peapress build [siteDir] [--drafts] [--json] [--no-images]  # Build static site
 peapress dev [siteDir]                          # Watch + local server
-peapress new <name> [collection]                # Scaffold content
+peapress new <name> [collection] [--force]      # Scaffold content
 peapress ai --prompt "..." --title "..." --collection posts [--tags a,b]
+peapress deploy serve [siteDir]                 # Preview the built site
+peapress deploy config <target> [siteDir]       # Write Netlify/Vercel/Pages/Cloudflare/Firebase config
+peapress publish <target> [siteDir]             # Build + validate + audit + host config
 peapress multi [siteDir]                        # Build sites from sites.yaml
 peapress validate [siteDir] [--strict] [--json] # Content/frontmatter/link checks
-peapress audit [siteDir] [--json]               # Audit dist/ SEO/a11y basics
+peapress audit [siteDir] [--json]               # Audit dist/ SEO/a11y basics + link crawl
 peapress doctor [siteDir]                       # Environment/project health
 peapress smoke [siteDir]                        # Quick smoke tests
 peapress mcp [siteDir]                          # Start MCP stdio content server
 peapress theme list                             # List available/installed themes
-peapress theme install <name> [--use]           # Install a bundled theme
+peapress theme install <name> [--use] [--force] # Install a bundled theme
 peapress theme use <name>                       # Switch active theme
 peapress theme new <name>                       # Scaffold a custom theme
 ```
