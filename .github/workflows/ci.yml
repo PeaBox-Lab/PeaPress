@@ -17,5 +17,8 @@ jobs:
       - run: node peapress.js validate
       - run: npm run test:unit
       - run: node peapress.js build
+      - name: Build budget gate
+        run: |
+          node -e "const r=require('./dist/.peapress-report.json'); const w=(r.budgets&&r.budgets.warnings)||[]; if(w.length){console.error('Budget exceeded:',w.join('; ')); process.exit(1);} console.log('Budgets OK:', r.pages, 'pages,', r.totalBytes, 'bytes');"
       - run: node peapress.js audit
       - run: node peapress.js smoke

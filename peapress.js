@@ -12,7 +12,7 @@ Create
   ai --prompt "..." --title "..." [--collection posts] [--tags a,b]  Generate content with AI (needs OPENAI_API_KEY)
 
 Develop
-  start [--dev] [--no-browser]              Install if needed, build if stale, serve + open browser
+  start [--dev] [--no-browser] [--port N]   Install if needed, build if stale, serve + open browser
   serve                                     Alias for start
   setup                                     Install + build once, then exit
   dev                                       Watch files, rebuild and serve
@@ -25,6 +25,7 @@ Build & ship
   publish <target> [--force]                Validate + build + audit + write host config
 
 Check
+  check [--strict] [--json]                 Validate + audit + doctor in one pass
   validate [--strict] [--json]              Content, frontmatter and local links
   audit [--json]                            dist/ SEO/a11y basics + broken-link crawl
   doctor [--json]                           Environment and project health
@@ -34,6 +35,7 @@ Extend
   theme list|install <name> [--use] [--force]|use <name>|check <name>|new <name>   (install also takes npm:<pkg> or a git URL)
   plugin list|new <name>                  List local plugins / scaffold one in plugins/
   mcp                                     Start the MCP stdio content server
+  completion <bash|zsh|powershell>        Print shell completions
 
 Examples
   peapress init my-site --theme midnight
@@ -42,6 +44,40 @@ Examples
   peapress publish netlify
   peapress --version
 `;
+const COMMANDS = ['init', 'create', 'new', 'ai', 'start', 'serve', 'setup', 'dev', 'build', 'multi', 'deploy', 'publish', 'validate', 'audit', 'doctor', 'smoke', 'check', 'theme', 'plugin', 'mcp', 'completion'];
+
+function generateCompletion(shell) {
+  const list = COMMANDS.join(' ');
+  if (shell === 'zsh') {
+    return [
+      '#compdef peapress',
+      '_peapress() {',
+      `  local -a commands=(${COMMANDS.map((c) => `'${c}'`).join(' ')})`,
+      '  _arguments "1:command:_values "command" $commands"',
+      '}',
+      'compdef _peapress peapress',
+      '',
+    ].join('\n');
+  }
+  if (shell === 'powershell' || shell === 'ps') {
+    return [
+      'Register-ArgumentCompleter -CommandName peapress -ScriptBlock {',
+      '  param($wordToComplete)',
+      `  @(${COMMANDS.map((c) => `'${c}'`).join(',')}) | Where-Object { $_ -like "$wordToComplete*" } | ForEach-Object { [System.Management.Automation.CompletionResult]::new($_, $_, 'ParameterValue', $_) }`,
+      '}',
+      '',
+    ].join('\n');
+  }
+  return [
+    '_peapress() {',
+    `  local commands="${list}"`,
+    '  COMPREPLY=( $(compgen -W "$commands" -- "${COMP_WORDS[COMP_CWORD]}") )',
+    '}',
+    'complete -F _peapress peapress',
+    '',
+  ].join('\n');
+}
+
 function version() {
   try { return require('./package.json').version; } catch { return 'unknown'; }
 }
@@ -70,9 +106,15 @@ async function main() {
   }
   const positional = args.slice(1).filter((a, i, arr) => {
     if (a.startsWith('--')) return false;
-    if (siteFlag && arr[i - 1] === '--site') return false;
+    if (arr[i - 1] === '--site' || arr[i - 1] === '--port') return false;
     return true;
   });
+  const portIndex = args.indexOf('--port');
+  const portFlag = portIndex >= 0 && args[portIndex + 1] && !args[portIndex + 1].startsWith('--') ? Number(args[portIndex + 1]) : undefined;
+  if (portIndex >= 0 && !(Number.isInteger(portFlag) && portFlag > 0 && portFlag < 65536)) {
+    console.error('Usage: --port <1-65535>');
+    process.exit(2);
+  }
   const siteDir = path.resolve(siteFlag || positional[0] || process.cwd());
 
   if (command === 'start' || command === 'serve' || command === 'dev' || command === 'setup') {
@@ -83,7 +125,43 @@ async function main() {
       dev: command === 'dev' || args.includes('--dev'),
       noBrowser: args.includes('--no-browser'),
       setupOnly: command === 'setup' || isSetupArg,
+      port: portFlag,
     });
+    return;
+  }
+
+  if (command === 'check') {
+    // Umbrella: validate content, audit dist/, doctor the environment.
+    const { validateSite } = require('./lib/validate');
+    const { auditDist } = require('./lib/audit');
+    const { doctor } = require('./lib/doctor');
+    const { loadSite } = require('./lib/site');
+    const strict = args.includes('--strict');
+    const json = args.includes('--json');
+    const validation = await validateSite(siteDir, { strict });
+    const { site } = await loadSite(siteDir);
+    const audit = auditDist(path.join(siteDir, 'dist'), site);
+    const checks = await doctor(siteDir);
+    const ok = !validation.issues.some((i) => i.level === 'error')
+      && !audit.issues.some((i) => i.level === 'error')
+      && !checks.some((c) => c.level === 'error');
+    if (json) {
+      console.log(JSON.stringify({ command: 'check', ok, validation: { files: validation.files, issues: validation.issues }, audit, doctor: checks }, null, 2));
+    } else {
+      console.log(`Validate: ${validation.issues.length} issue(s) in ${validation.files} file(s)`);
+      for (const i of validation.issues) console.log(`  - [${i.level}] ${i.file}: ${i.message}`);
+      console.log(`Audit: ${audit.issues.length} issue(s) in ${audit.files} HTML file(s)`);
+      for (const i of audit.issues) console.log(`  - [${i.level}] ${i.file}: ${i.message}`);
+      console.log(`Doctor: ${checks.filter((c) => c.level === 'error').length} error(s), ${checks.filter((c) => c.level === 'warn').length} warning(s)`);
+      console.log(ok ? '✅ All checks passed.' : '❌ Checks failed (see above).');
+    }
+    if (!ok) process.exit(1);
+    return;
+  }
+
+  if (command === 'completion') {
+    const shell = args[1] || 'bash';
+    console.log(generateCompletion(shell));
     return;
   }
 

@@ -52,6 +52,32 @@ test('--site flag targets another directory', (t) => {
   assert.ok(fs.existsSync(path.join(dir, 'dist', 'index.html')));
 });
 
+test('check runs validate+audit+doctor and reports ok', (t) => {
+  const dir = tempDir();
+  t.after(() => cleanup(dir));
+  writeFile(dir, 'src/index.md', '---\ntitle: Home\nslug: /\n---\n\n# Home\n');
+  writeFile(dir, 'src/search.md', '---\ntitle: Search\nslug: /search/\ntemplate: search\n---\n');
+  const fs = require('fs');
+  fs.mkdirSync(path.join(dir, 'dist'), { recursive: true });
+  const { execFileSync } = require('child_process');
+  execFileSync(process.execPath, [path.join(__dirname, '..', 'peapress.js'), 'build', dir], { stdio: 'pipe', timeout: 120000 });
+  const { code, out } = run(['check', '--json', dir], dir);
+  assert.equal(code, 0, out);
+  const parsed = JSON.parse(out);
+  assert.equal(parsed.command, 'check');
+  assert.equal(parsed.ok, true);
+});
+
+test('completion prints scripts for bash, zsh and powershell', (t) => {
+  const dir = tempDir();
+  t.after(() => cleanup(dir));
+  for (const shell of ['bash', 'zsh', 'powershell']) {
+    const { code, out } = run(['completion', shell], dir);
+    assert.equal(code, 0);
+    assert.match(out, /publish/);
+  }
+});
+
 test('create aliases init', (t) => {
   const dir = tempDir();
   t.after(() => cleanup(dir));
