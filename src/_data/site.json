@@ -4,6 +4,7 @@
     "tagline": "Just a simple static site generator",
     "author": "Rajesh",
     "baseUrl": "http://localhost:8080",
+    "themeToggle": true,
     "languages": ["en", "es"],
     "comments": {
       "provider": "utterances",

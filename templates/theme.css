@@ -44,6 +44,28 @@
   }
 }
 
+/* Explicit user choice (set by <pea-theme-toggle>) wins over the OS setting. */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f6f7fb; --surface: #ffffff; --surface-2: #f0f2f8; --text: #141727; --muted: #5d6479;
+  --border: #e3e6ef; --accent: #4f46e5; --accent-strong: #3730a3; --on-accent: #ffffff;
+  --accent-soft: #eef0ff; --code-bg: #101523; --hero-from: #eef0ff; --hero-to: #fdf2f8;
+  --shadow: 0 12px 32px rgba(24, 29, 61, .08);
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0c0f1a; --surface: #151a2b; --surface-2: #1d2338; --text: #eef1fb; --muted: #a3abc5;
+  --border: #2a314c; --accent: #a5b4fc; --accent-strong: #c7d2fe; --on-accent: #141727;
+  --accent-soft: #232a49; --code-bg: #0a0d18; --hero-from: #182046; --hero-to: #2a1640;
+  --shadow: 0 12px 32px rgba(0, 0, 0, .35);
+}
+.theme-toggle-btn {
+  font: inherit; font-size: .93rem; font-weight: 550; color: var(--muted);
+  background: transparent; border: 1px solid var(--border); border-radius: 999px;
+  padding: .45rem .8rem; cursor: pointer;
+}
+.theme-toggle-btn:hover { color: var(--text); background: var(--surface-2); }
+
 *, *::before, *::after { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
 body {

@@ -423,4 +423,59 @@ This builds each site defined in `sites.yaml` into its own output directory unde
 
 ---
 
+## 11. Platform features: schemas, i18n, islands
+
+### Content schemas
+
+Constrain frontmatter per collection in `config.yaml`:
+
+```yaml
+schemas:
+  posts:
+    title: { type: string, required: true }
+    date: { type: date, required: true }
+    tags: { type: array }
+    rating: { type: number }
+```
+
+Types: `string`, `number`, `boolean`, `date`, `array`, `object`, `any`.
+Unknown fields stay allowed. `peapress validate` warns; `--strict` (and
+`publish`) fails the build on violations.
+
+### Multilingual sites (i18n)
+
+Set `site.languages` (first entry is the default) and mirror content under a
+language folder:
+
+```text
+src/about.md          → /about/        (en, default)
+src/es/about.md       → /es/about/     (es)
+src/blog/post.md      → /blog/post/
+src/es/blog/post.md   → /es/blog/post/
+```
+
+Pages sharing the same path across languages are linked automatically:
+correct `hreflang` alternates, `<html lang>`, and per-language feeds
+(`/feed.xml`, `/es/feed.xml`). Explicit `slug:` values are prefixed with the
+language automatically. List templates can filter `collections` by
+`page.lang` to show one language at a time.
+
+### Web components & islands
+
+Drop interactive elements into any Markdown page with standard web
+components — no framework:
+
+```markdown
+<pea-counter initial="3" step="2" label="likes"></pea-counter>
+<script type="module" src="/components/pea-counter.js"></script>
+```
+
+Ship component files from `static/components/` (copied to `dist/`, fingerprinted
+when referenced). The starter ships two: `pea-counter` and `pea-theme-toggle`
+(header light/dark switch; enable with `"themeToggle": true` in
+`src/_data/site.json`). Style encapsulated components with shadow DOM so
+theme CSS never leaks in or out.
+
+---
+
 *Generated with PeaPress*
