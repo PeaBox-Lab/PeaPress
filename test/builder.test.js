@@ -118,7 +118,7 @@ test('prefixes internal links with the deployment base path', async (t) => {
 
   await build({ siteDir: dir });
   const home = read(dir, 'dist/index.html');
-  assert.match(home, /href="\/PeaPress\/theme\.css"/);
+  assert.match(home, /href="\/PeaPress\/theme\.[a-f0-9]{8}\.css"/); // fingerprinted by default
   assert.match(home, /href="\/PeaPress\/about\/"/);
   assert.match(home, /href="\/PeaPress\/search\/"/);
   assert.match(read(dir, 'dist/search/index.html'), /fetch\('\/PeaPress\/search\.json'\)/);

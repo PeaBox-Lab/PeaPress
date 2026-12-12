@@ -151,12 +151,12 @@ while keeping the flat-file `src/` + `templates/` + `config.yaml` model.
 - [x] `peapress deploy config <target> [siteDir] [--out dir]` — generate host configs: `netlify` (`netlify.toml` + `_redirects`), `vercel` (`vercel.json`), `github-pages` (GitHub Actions workflow), `cloudflare-pages` (`_redirects` + `_headers`), `firebase` (`firebase.json`).
 - [x] `peapress publish <target> [siteDir]` — build, validate, audit, then write the host config and print the upload/CI command. Refuses to publish when validation or audit fails (`--force` overrides audit errors).
 
-### Phase 2 — "Production correctness" (v3.1)
-- [ ] Environment-aware builds: `PEAPRESS_ENV=production|preview|development` drives `site.baseUrl`/`basePath`, draft inclusion, analytics and sourcemaps (`peapress.config.json` `environments:` overrides).
-- [ ] Asset fingerprinting (content-hashed CSS/JS filenames) with an HTML reference rewriter and long-cache headers; currently only theme CSS is copied verbatim.
-- [ ] Redirect engine: `redirects` in config are validated (targets exist, no chains/loops) and compiled into host rules for every adapter instead of one `_redirects` file.
-- [ ] Sitemap/robots per environment; preview builds emit `noindex`.
-- [ ] Structured build report (`dist/.peapress-report.json`): page count, size budgets, image savings, audit summary — consumed by CI and `peapress doctor`.
+### Phase 2 — "Production correctness" (v3.1) ✅ SHIPPED
+- [x] Environment-aware builds: `PEAPRESS_ENV=production|preview|development` merges `environments:` overrides from config.
+- [x] Asset fingerprinting (content-hashed CSS/JS filenames) with an HTML reference rewriter, `dist/assets.json` manifest and long-cache headers in every adapter; opt out with `assets.fingerprint: false`.
+- [x] Redirect engine (`lib/redirects.js`): normalized rules, target/chain/loop validation at build time, compiled into host rules for every adapter.
+- [x] `robots.txt` per environment (preview/development emit `Disallow: /`).
+- [x] Structured build report (`dist/.peapress-report.json`): page/file counts, byte budgets, image bytes, env and basePath.
 
 ### Phase 3 — "Content & i18n at scale" (v3.2)
 - [ ] Real i18n routing: `src/<lang>/` trees with fallback, per-locale URLs, feeds, sitemaps and hreflang (replaces today's metadata-only `languages`).

@@ -41,7 +41,7 @@ test('generates base-path-aware netlify config', (t) => {
   const result = writeTargetConfig(dir, 'netlify', fakeSite(), { redirects: [{ from: '/old', to: '/new' }] });
   assert.deepEqual(result.files, ['netlify.toml', '_redirects']);
   const redirects = read(dir, '_redirects');
-  assert.match(redirects, /\/PeaPress\/old \/PeaPress\/new 301/);
+  assert.match(redirects, /\/PeaPress\/old\/ \/PeaPress\/new\/ 301/);
   assert.match(redirects, /\/PeaPress\/\* \/PeaPress\/index\.html 200/);
   assert.match(read(dir, 'netlify.toml'), /publish = "dist"/);
 });
