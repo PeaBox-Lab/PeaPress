@@ -158,17 +158,17 @@ while keeping the flat-file `src/` + `templates/` + `config.yaml` model.
 - [x] `robots.txt` per environment (preview/development emit `Disallow: /`).
 - [x] Structured build report (`dist/.peapress-report.json`): page/file counts, byte budgets, image bytes, env and basePath.
 
-### Phase 3 — "Content & i18n at scale" (v3.2)
-- [ ] Real i18n routing: `src/<lang>/` trees with fallback, per-locale URLs, feeds, sitemaps and hreflang (replaces today's metadata-only `languages`).
-- [ ] Content collections with schemas (frontmatter) validated in `validate --strict`; drafts/scheduled publishing (`publishAt`).
-- [ ] Incremental content-hash build cache so large sites rebuild fast without the dev server.
-- [ ] Related posts, series, prev/next wiring as first-class template data.
+### Phase 3 — "Content & i18n at scale" (v3.2) ✅ SHIPPED
+- [x] Real i18n routing: `src/<lang>/` trees with fallback, per-locale URLs, feeds, sitemaps and hreflang (replaces today's metadata-only `languages`).
+- [x] Content collections with schemas (frontmatter) validated in `validate --strict`; drafts/scheduled publishing (`publishAt`).
+- [x] Incremental content-hash build cache (`.cache/parse-cache.json`) so large sites rebuild fast without the dev server.
+- [x] Related posts, prev/next wiring as first-class template data.
 
-### Phase 4 — "Ecosystem & DX" (v3.3+)
-- [ ] Plugin SDK: published schemas for hook payloads, `peapress plugin new/list`, and a `plugins/` registry story (local first).
-- [ ] Theme SDK: stricter manifest, `theme check` (broken templates/assets), and remote theme install from a git URL or npm package.
-- [ ] VS Code workspace preset (`peapress.code-workspace`) and Front Matter CMS config alongside Decap.
-- [ ] MCP server upgrade: rendered-page resources, `get_page` pagination, resource templates.
+### Phase 4 — "Ecosystem & DX" (v3.3+) ✅ MOSTLY SHIPPED
+- [x] Plugin SDK: documented hook payloads, `peapress plugin new/list`, local `plugins/` registry.
+- [x] Theme SDK: `theme check`, remote theme install from npm (`npm:<pkg>`) or git URL.
+- [x] VS Code settings preset and Front Matter CMS config (`.frontmatter.json`) in `init` output, alongside Decap.
+- [x] MCP server upgrade: `get_page` offset/limit pagination, resource templates.
 - [ ] axe-core accessibility audit and Lighthouse budget gates in the shipped CI workflows.
 - [ ] `peapress create` aliases (`npx peapress …`), docs site built with PeaPress itself, and a changelog/release process.
 

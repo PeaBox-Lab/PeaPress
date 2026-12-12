@@ -19,6 +19,21 @@
 
   <div class="prose">{{ content | safe }}</div>
 
+  {% if related and related.length %}
+  <section class="related" aria-label="Related posts">
+    <h2>Related posts</h2>
+    <div class="card-grid">
+      {% for post in related %}
+      <article class="card">
+        <span class="card-meta">{% if post.date %}<time datetime="{{ post.date }}">{{ post.date }}</time>{% endif %}</span>
+        <h3><a href="{{ site.basePath }}{{ post.url }}">{{ post.title }}</a></h3>
+        {% if post.excerpt %}<p>{{ post.excerpt }}</p>{% endif %}
+      </article>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
   <footer class="post-footer">
     <nav class="post-nav" aria-label="Post navigation">
       {% if olderPost %}<a href="{{ site.basePath }}{{ olderPost.url }}">&larr; Older: {{ olderPost.title }}</a>{% endif %}

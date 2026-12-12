@@ -476,6 +476,30 @@ when referenced). The starter ships two: `pea-counter` and `pea-theme-toggle`
 `src/_data/site.json`). Style encapsulated components with shadow DOM so
 theme CSS never leaks in or out.
 
+### Scheduled publishing & related posts
+
+Set `publishAt: 2026-12-24` (or a future `date:`) and the page stays out of
+production builds until that moment — preview anytime with
+`peapress build --drafts`. `validate` warns about scheduled pages.
+
+Post templates get `page.related` (same collection, shared tags first) in
+addition to `newerPost`/`olderPost`; the starter `post.njk` renders a
+"Related posts" section automatically.
+
+### Plugins, themes, MCP
+
+```bash
+peapress plugin new footer-note     # scaffold plugins/footer-note.js (wire in config.plugins)
+peapress plugin list                # local plugins in plugins/
+peapress theme check midnight       # manifest + templates + stylesheet validation
+peapress theme install npm:my-theme --use   # or a git+https:// URL
+peapress mcp                        # tools/list_pages, search, get_page (offset/limit paging), resource templates
+```
+
+Parsed pages are cached in `.cache/parse-cache.json` (keyed by file
+mtime/size + parser options), so repeat builds skip Markdown rendering for
+unchanged files. Delete `.cache/` to force a cold build.
+
 ---
 
 *Generated with PeaPress*

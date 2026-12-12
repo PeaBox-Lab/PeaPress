@@ -31,8 +31,9 @@ Check
   smoke [--json]                            Quick end-to-end smoke tests
 
 Extend
-  theme list|install <name> [--use] [--force]|use <name>|new <name>
-  mcp                                       Start the MCP stdio content server
+  theme list|install <name> [--use] [--force]|use <name>|check <name>|new <name>   (install also takes npm:<pkg> or a git URL)
+  plugin list|new <name>                  List local plugins / scaffold one in plugins/
+  mcp                                     Start the MCP stdio content server
 
 Examples
   peapress init my-site --theme midnight
@@ -378,15 +379,50 @@ async function main() {
       return;
     }
 
+    if (sub === 'check') {
+      if (!nameArg) { console.error('Usage: peapress theme check <name> [siteDir]'); process.exit(1); }
+      const report = catalog.checkTheme(targetDir, nameArg);
+      if (report.ok) console.log(`✅ Theme "${report.name}" is valid.`);
+      else {
+        console.log(`⚠️  Theme "${report.name}" has ${report.issues.length} issue(s):`);
+        for (const issue of report.issues) console.log(`  - ${issue}`);
+      }
+      if (!report.ok) process.exit(1);
+      return;
+    }
+
     const newName = sub === 'new' ? nameArg : sub;
     if (!newName || newName.startsWith('--')) {
-      console.error('Usage: peapress theme list | install <name> | use <name> | new <name>');
+      console.error('Usage: peapress theme list | install <name> | use <name> | check <name> | new <name>');
       process.exit(1);
     }
     const { scaffoldTheme } = require('./lib/theme');
     const out = scaffoldTheme(targetDir, newName);
     console.log(`Created theme at ${path.relative(targetDir, out)}. Edit ${path.relative(targetDir, path.join(out, 'templates', 'theme.css'))} to style it.`);
     return;
+  }
+
+  if (command === 'plugin') {
+    const sub = args[1] || 'list';
+    const { scaffoldPlugin, listPlugins } = require('./lib/init');
+    if (sub === 'list') {
+      const found = listPlugins(siteDir);
+      if (!found.length) console.log('No local plugins in plugins/. Create one with: peapress plugin new <name>');
+      else for (const p of found) console.log(`  ${p.name.padEnd(16)} ${p.source}`);
+      return;
+    }
+    if (sub === 'new') {
+      const name = args[2];
+      if (!name) { console.error('Usage: peapress plugin new <name>'); process.exit(1); }
+      try {
+        const file = scaffoldPlugin(siteDir, name);
+        console.log(`Created plugin at ${path.relative(siteDir, file)}`);
+        console.log(`Wire it up in config.yaml:\n  plugins:\n    - ./plugins/${path.basename(file)}`);
+      } catch (e) { console.error(e.message); process.exit(1); }
+      return;
+    }
+    console.error('Usage: peapress plugin list | new <name>');
+    process.exit(1);
   }
 
   if (command === 'doctor') {

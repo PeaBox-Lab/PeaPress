@@ -1,0 +1,18 @@
+{
+  "files.exclude": {
+    "**/dist": true,
+    "**/dist-sites": true,
+    "**/node_modules": true
+  },
+  "search.exclude": {
+    "**/dist": true,
+    "**/node_modules": true
+  },
+  "editor.tabSize": 2,
+  "[markdown]": {
+    "editor.wordWrap": "on"
+  },
+  "[yaml]": {
+    "editor.defaultFormatter": "redhat.vscode-yaml"
+  }
+}

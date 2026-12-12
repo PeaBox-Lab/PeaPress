@@ -222,6 +222,7 @@ p { margin: 0 0 1.1em; }
   font-size: .8rem; font-weight: 600;
 }
 .post-footer { margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid var(--border); color: var(--muted); }
+.related { margin-top: 3rem; }
 
 /* Search + forms */
 .search-box { display: flex; gap: .75rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
