@@ -13,6 +13,10 @@ Usage:
   peapress dev [siteDir]               Watch src/ and rebuild + serve
   peapress new <name> [collection]     Create a new content page
   peapress ai --prompt "..." --title "..." --collection posts  Generate content with AI
+  peapress init <name> [--template cli|starter] [--theme <name>] [--no-install]  Scaffold a new site
+  peapress deploy serve [siteDir]      Preview the built site at the configured base path
+  peapress deploy config <target> [siteDir]  Write host config for a deploy target
+  peapress publish <target> [siteDir]  Build, validate, audit and configure for a target
   peapress multi [siteDir]             Build multiple sites from sites.yaml
   peapress validate [siteDir] [--strict] [--json]  Check content for common issues
   peapress theme list                 List available + installed themes
@@ -31,6 +35,9 @@ Commands:
   dev       Rebuild on change and serve locally
   new       Scaffold a new content file
   ai        Generate new content via OpenAI
+  init      Scaffold a new PeaPress project
+  deploy    Preview / write host config for a deploy target
+  publish   Build + validate + audit + write host config for a target
   multi     Build multiple sites defined in sites.yaml
   validate  Audit content/frontmatter/links
   theme     List, install, activate or scaffold themes
@@ -39,6 +46,9 @@ Commands:
   smoke     Run quick smoke tests
 
 Examples:
+  peapress init my-site --theme midnight
+  peapress deploy config netlify
+  peapress publish vercel
   peapress start                       Open website instantly (first run installs)
   peapress start --dev                 Preview with live rebuild while editing
   peapress build
@@ -70,6 +80,125 @@ async function main() {
       noBrowser: args.includes('--no-browser'),
       setupOnly: command === 'setup' || isSetupArg,
     });
+    return;
+  }
+
+  if (command === 'init') {
+    const { initProject } = require('./lib/init');
+    const name = args[1];
+    if (!name) {
+      console.error('Usage: peapress init <name> [--template cli|starter] [--theme <name>] [--no-install] [--force]');
+      process.exit(1);
+    }
+    const flagValue = (flag) => {
+      const i = args.indexOf(flag);
+      return i >= 0 && args[i + 1] && !args[i + 1].startsWith('--') ? args[i + 1] : undefined;
+    };
+    const result = initProject({
+      name,
+      template: flagValue('--template') || 'starter',
+      theme: flagValue('--theme') || 'default',
+      install: !args.includes('--no-install'),
+      force: args.includes('--force'),
+    });
+    console.log(`\nCreated "${name}" at ${path.relative(process.cwd(), result.dir) || result.dir} (${result.template} template, theme: ${result.theme})`);
+    console.log('Next steps:');
+    console.log(`  cd ${name}`);
+    if (!result.installed) console.log('  npm install');
+    console.log('  peapress start                    # preview');
+    console.log('  peapress publish netlify          # build + validate + audit + host config');
+    return;
+  }
+
+  if (command === 'deploy') {
+    const sub = args[1];
+    const { loadConfig, resolveBasePath } = require('./lib/config');
+    const { loadSiteData } = require('./lib/builder');
+
+    if (sub === 'serve') {
+      const { startStaticServer } = require('./lib/dev-server');
+      const server = await startStaticServer({ siteDir });
+      console.log(`\n  Production preview: ${server.url}${server.basePath}/`);
+      console.log('  Press Ctrl+C to stop.\n');
+      await new Promise(() => {});
+      return;
+    }
+
+    if (sub === 'config') {
+      const { writeTargetConfig, listTargets, TARGETS: DEPLOY_TARGETS } = require('./lib/deploy');
+      const raw = args.slice(2).find((a) => !a.startsWith('--'));
+      const target = raw && DEPLOY_TARGETS[raw] ? raw : null;
+      if (!target) {
+        console.log('Available targets: ' + listTargets().map((t) => t.name).join(', '));
+        console.error('Usage: peapress deploy config <target> [siteDir] [--out <dir>]');
+        process.exit(1);
+      }
+      const targetSiteDir = resolvePublishSiteDir(args.slice(2), target);
+      const config = await loadConfig(targetSiteDir);
+      const siteData = await loadSiteData(targetSiteDir);
+      const site = { ...(config.site || {}), ...(siteData.site || {}) };
+      site.basePath = resolveBasePath(site);
+      const outIndex = args.indexOf('--out');
+      const outDir = outIndex >= 0 && args[outIndex + 1] && !args[outIndex + 1].startsWith('--') ? args[outIndex + 1] : undefined;
+      const result = writeTargetConfig(targetSiteDir, target, site, config, { outDir });
+      for (const f of result.files) console.log(`Wrote ${f}`);
+      console.log(`Build: ${result.buildCommand} → ${result.publishDir}/`);
+      console.log(result.promote);
+      return;
+    }
+
+    console.log('Usage: peapress deploy serve | config <target> [--out <dir>]');
+    process.exit(1);
+  }
+
+  if (command === 'publish') {
+    const targetRaw = args.slice(1).find((a) => !a.startsWith('--'));
+    const { TARGETS: DEPLOY_TARGETS } = require('./lib/deploy');
+    const target = targetRaw && DEPLOY_TARGETS[targetRaw] ? targetRaw : null;
+    if (!target) {
+      const { listTargets } = require('./lib/deploy');
+      console.log('Available targets: ' + listTargets().map((t) => t.name).join(', '));
+      console.error('Usage: peapress publish <netlify|vercel|github-pages|cloudflare-pages|firebase> [siteDir]');
+      process.exit(1);
+    }
+    const siteDir = resolvePublishSiteDir(args, target);
+    const { build, loadSiteData } = require('./lib/builder');
+    const { validateSite } = require('./lib/validate');
+    const { auditDist } = require('./lib/audit');
+    const { loadConfig, resolveBasePath } = require('./lib/config');
+    const { writeTargetConfig } = require('./lib/deploy');
+
+    console.log(`Publishing ${target}…`);
+    const report = await validateSite(siteDir);
+    if (report.issues.some((i) => i.level === 'error')) {
+      for (const i of report.issues) console.log(`  - [${i.level}] ${i.file}: ${i.message}`);
+      console.error('Validation failed; not publishing.');
+      process.exit(1);
+    }
+    const built = await build({ siteDir });
+    if (built.errors && built.errors.length) {
+      for (const e of built.errors) console.log(`  - ${path.relative(siteDir, e.file)}: ${e.error}`);
+      console.error('Build had content errors; not publishing.');
+      process.exit(1);
+    }
+    const config = await loadConfig(siteDir);
+    const siteData = await loadSiteData(siteDir);
+    const site = { ...(config.site || {}), ...(siteData.site || {}) };
+    site.basePath = resolveBasePath(site);
+    const audit = auditDist(path.join(siteDir, 'dist'), site);
+    const errors = audit.issues.filter((i) => i.level === 'error');
+    if (errors.length && !args.includes('--force')) {
+      for (const i of audit.issues) console.log(`  - [${i.level}] ${i.file}: ${i.message}`);
+      console.error('Audit found broken links; not publishing (use --force to override).');
+      process.exit(1);
+    }
+    if (audit.issues.length) {
+      for (const i of audit.issues) console.log(`  - [${i.level}] ${i.file}: ${i.message}`);
+    }
+    const result = writeTargetConfig(siteDir, target, site, config);
+    console.log(`\nWrote ${result.files.join(', ')}`);
+    console.log(`Build: ${result.buildCommand} → ${result.publishDir}/`);
+    console.log(result.promote);
     return;
   }
 
@@ -301,6 +430,18 @@ async function main() {
 
   console.log(HELP);
   process.exit(1);
+}
+
+function resolvePublishSiteDir(args, target) {
+  const candidates = args.slice(1).filter((a) => a !== target && !a.startsWith('--'));
+  for (const c of candidates) {
+    try { if (fs.statSync(c).isDirectory()) return path.resolve(c); } catch {}
+  }
+  return process.cwd();
+}
+
+function statSyncSafe(p) {
+  try { return fs.statSync(p).isDirectory(); } catch { return false; }
 }
 
 function resolveThemeSiteDir(args) {

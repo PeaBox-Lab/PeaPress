@@ -18,7 +18,7 @@
     "audit": "node peapress.js audit",
     "smoke": "node peapress.js smoke",
     "test": "npm run test:unit && node peapress.js smoke",
-    "test:unit": "node --test test/audit.test.js test/parser.test.js test/config.test.js test/builder.test.js test/dev-server.test.js test/image.test.js test/plugins.test.js test/themes.test.js test/validate.test.js",
+    "test:unit": "node --test test/audit.test.js test/deploy.test.js test/parser.test.js test/config.test.js test/builder.test.js test/dev-server.test.js test/image.test.js test/plugins.test.js test/themes.test.js test/validate.test.js",
     "multi": "node peapress.js multi"
   },
   "keywords": [
