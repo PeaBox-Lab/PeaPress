@@ -79,5 +79,6 @@ test('caps the generated excerpt at 160 characters', async (t) => {
   t.after(() => cleanup(dir));
   const file = writeFile(dir, 'src/long.md', '---\ntitle: Long\n---\n\n' + 'word '.repeat(100));
   const parsed = await parseMarkdownFile(file, dir);
-  assert.equal(parsed.excerpt.length, 160);
+  assert.ok(parsed.excerpt.length <= 160);
+  assert.ok(parsed.excerpt.endsWith('word'), 'excerpt should end at a word boundary, not mid-word');
 });

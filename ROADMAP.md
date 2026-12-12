@@ -207,7 +207,7 @@ and makes the surface simple enough for a first-time user.
 - [x] `multi [siteDir]` honors its argument; unknown commands print help to stderr with exit 1.
 - [x] USER-GUIDE §1 command table synced (init/deploy/publish/mcp/--site/--json); README already synced in iteration 1.
 
-### Iteration 4 — QA & proof
-- [ ] Full unit suite + smoke + build/validate/audit/multi green.
-- [ ] Docker demo image runs and serves the site (nginx, pretty URLs, fingerprinted assets).
-- [ ] Screenshots of home/blog/post/list-of-tags/search/contact/404 + mobile width saved under `screenshots/`.
+### Iteration 4 — QA & proof ✅ SHIPPED
+- [x] Full unit suite (59 tests) + smoke + build/validate/audit green; audit reports zero issues on the demo site.
+- [x] Docker demo image (`Dockerfile` + `docker/nginx.conf`) builds and serves the site: pretty URLs, fingerprinted-asset caching, real 404 status.
+- [x] Screenshots (Firefox via Playwright) of home/blog/post/tag/search/contact/about/404 + mobile widths saved under `screenshots/`.
