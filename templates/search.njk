@@ -4,52 +4,101 @@
 <section class="search">
   <span class="eyebrow">Find something</span>
   <h1>Search</h1>
-  <div class="search-box">
-    <input id="pea-search-input" type="search" placeholder="Search the site…" autocomplete="off" aria-label="Search the site" />
+  <form class="search-box" role="search" id="pea-search-form">
+    <label for="pea-search-input">Search the site</label>
+    <input id="pea-search-input" name="q" type="search" placeholder="Search the site…" autocomplete="off" />
     <span class="card-meta" id="pea-search-count" aria-live="polite"></span>
-  </div>
+  </form>
+  <p id="pea-search-status" class="card-meta" aria-live="polite">Loading search index…</p>
   <ul id="pea-search-results" class="post-list"></ul>
-  <p id="pea-search-empty" class="card-meta" hidden>No results yet. Start typing above.</p>
+  <noscript>
+    <p class="card-meta">Search needs JavaScript. Browse everything instead:</p>
+    <ul class="post-list">
+      {% for p in collections.pages %}{% if p.url != '/search/' %}<li><a href="{{ site.basePath }}{{ p.url }}">{{ p.title }}</a></li>{% endif %}{% endfor %}
+      {% for post in collections.posts %}<li><a href="{{ site.basePath }}{{ post.url }}">{{ post.title }}</a>{% if post.date %} <time datetime="{{ post.date }}">{{ post.date }}</time>{% endif %}</li>{% endfor %}
+    </ul>
+  </noscript>
 </section>
 <script>
-  function runSearch() {
+  (function () {
+    var BASE = '{{ site.basePath }}';
     var input = document.getElementById('pea-search-input');
     var results = document.getElementById('pea-search-results');
     var count = document.getElementById('pea-search-count');
-    var empty = document.getElementById('pea-search-empty');
-    var query = (input && input.value || '').trim().toLowerCase();
-    results.innerHTML = '';
-    count.textContent = '';
-    if (!query) { empty.hidden = false; return; }
-    empty.hidden = true;
-    var data = window.__PEA_SEARCH_INDEX__ || [];
-    var hits = data.filter(function (entry) {
-      var haystack = ((entry.title || '') + ' ' + (entry.excerpt || '') + ' ' + (entry.content || '')).toLowerCase();
-      return haystack.indexOf(query) !== -1;
-    });
-    count.textContent = hits.length + ' result' + (hits.length === 1 ? '' : 's');
-    hits.slice(0, 30).forEach(function (hit) {
-      var li = document.createElement('li');
-      var a = document.createElement('a');
-      a.href = '{{ site.basePath }}' + hit.url;
-      a.textContent = hit.title;
-      li.appendChild(a);
-      if (hit.date) {
-        var t = document.createElement('time');
-        t.dateTime = hit.date;
-        t.textContent = hit.date;
-        li.appendChild(t);
+    var status = document.getElementById('pea-search-status');
+    var form = document.getElementById('pea-search-form');
+    var index = null;
+    var timer = null;
+
+    function snippet(entry, q) {
+      var text = entry.excerpt || entry.content || '';
+      var at = text.toLowerCase().indexOf(q);
+      if (at < 0) return text.slice(0, 140);
+      var start = Math.max(0, at - 60);
+      return (start > 0 ? '…' : '') + text.slice(start, at + q.length + 80) + '…';
+    }
+
+    function render() {
+      var query = (input.value || '').trim().toLowerCase();
+      results.innerHTML = '';
+      if (!index) { status.textContent = 'Loading search index…'; count.textContent = ''; return; }
+      if (!query) {
+        status.textContent = 'Type to search titles, excerpts and full text.';
+        count.textContent = '';
+        return;
       }
-      results.appendChild(li);
+      var hits = index.filter(function (entry) {
+        return ((entry.title || '') + ' ' + (entry.excerpt || '') + ' ' + (entry.content || '')).toLowerCase().indexOf(query) !== -1;
+      });
+      count.textContent = hits.length + ' result' + (hits.length === 1 ? '' : 's');
+      status.textContent = hits.length ? '' : 'No results for “' + input.value.trim() + '”. Try a different phrase.';
+      hits.slice(0, 30).forEach(function (hit) {
+        var li = document.createElement('li');
+        var a = document.createElement('a');
+        a.href = BASE + hit.url;
+        a.textContent = hit.title;
+        li.appendChild(a);
+        if (hit.date) {
+          var t = document.createElement('time');
+          t.dateTime = hit.date;
+          t.textContent = hit.date;
+          li.appendChild(t);
+        }
+        if (hit.excerpt || hit.content) {
+          var p = document.createElement('p');
+          p.className = 'search-snippet';
+          p.textContent = snippet(hit, query);
+          li.appendChild(p);
+        }
+        results.appendChild(li);
+      });
+    }
+
+    function syncUrl() {
+      var q = input.value.trim();
+      var url = q ? BASE + '/search/?q=' + encodeURIComponent(q) : BASE + '/search/';
+      if (window.history && history.replaceState) history.replaceState(null, '', url);
+    }
+
+    form.addEventListener('submit', function (e) { e.preventDefault(); render(); });
+    input.addEventListener('input', function () {
+      clearTimeout(timer);
+      timer = setTimeout(function () { syncUrl(); render(); }, 120);
     });
-  }
-  document.getElementById('pea-search-input').addEventListener('input', runSearch);
-  fetch('{{ site.basePath }}/search.json')
-    .then(function (r) { return r.json(); })
-    .then(function (data) {
-      window.__PEA_SEARCH_INDEX__ = data.entries || [];
-      runSearch();
-    })
-    .catch(function () { window.__PEA_SEARCH_INDEX__ = []; });
+
+    var initial = new URLSearchParams(window.location.search).get('q') || '';
+    if (initial) input.value = initial;
+
+    fetch(BASE + '/search.json')
+      .then(function (r) { if (!r.ok) throw new Error('search index unavailable'); return r.json(); })
+      .then(function (data) {
+        index = data.entries || [];
+        render();
+      })
+      .catch(function () {
+        status.textContent = 'The search index could not be loaded. Check your connection and reload.';
+        count.textContent = '';
+      });
+  })();
 </script>
 {% endblock %}

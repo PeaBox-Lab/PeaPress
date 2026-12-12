@@ -4,9 +4,8 @@ date: 2026-02-02
 slug: /blog/getting-started/
 collection: posts
 tags: [guide, peapress]
+description: Edit src/index.md, add new files under src/, build — and your site is ready to deploy.
 ---
-
-# Getting Started
 
 Edit `src/index.md`, add new files under `src/`, and run:
 

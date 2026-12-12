@@ -4,9 +4,8 @@ date: 2026-01-15
 slug: /blog/hello-world/
 collection: posts
 tags: [demo, peapress]
+description: Your first PeaPress post — Markdown content, YAML frontmatter and a Nunjucks layout, that's all you need.
 ---
-
-# Hello World
 
 This is your first post! Markdown content, YAML frontmatter and a
 Nunjucks layout — that's all you need.

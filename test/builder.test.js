@@ -121,8 +121,11 @@ test('prefixes internal links with the deployment base path', async (t) => {
   assert.match(home, /href="\/PeaPress\/theme\.[a-f0-9]{8}\.css"/); // fingerprinted by default
   assert.match(home, /href="\/PeaPress\/about\/"/);
   assert.match(home, /href="\/PeaPress\/search\/"/);
-  assert.match(read(dir, 'dist/search/index.html'), /fetch\('\/PeaPress\/search\.json'\)/);
-  assert.match(read(dir, 'dist/404/index.html'), /href="\/PeaPress\/theme\.css"/);
+  const searchHtml = read(dir, 'dist/search/index.html');
+  assert.match(searchHtml, /var BASE = '\/PeaPress';/);
+  assert.match(searchHtml, /fetch\(BASE \+ '\/search\.json'\)/);
+  assert.match(read(dir, 'dist/404/index.html'), /href="\/PeaPress\/theme\.[a-f0-9]{8}\.css"/);
+  assert.ok(fs.existsSync(path.join(dir, 'dist/404.html')));
 
   const themeCss = read(dir, 'dist/theme.css');
   assert.match(themeCss, /url\('theme-base\.css'\)/);

@@ -12,13 +12,15 @@
     <a href="{{ site.basePath }}/search/">Search posts &rarr;</a>
   </header>
 
+  {% if content and content.trim() %}<div class="prose collection-intro">{{ content | safe }}</div>{% endif %}
+
   <div class="card-grid">
     {% for post in posts %}
     <article class="card">
       <span class="card-meta">{% if post.date %}<time datetime="{{ post.date }}">{{ post.date }}</time>{% else %}Article{% endif %}</span>
       <h2><a href="{{ site.basePath }}{{ post.url }}">{{ post.title }}</a></h2>
       {% if post.excerpt %}<p>{{ post.excerpt }}</p>{% endif %}
-      {% if post.tags %}<span class="tags">{% for t in post.tags %}<span class="tag">#{{ t }}</span>{% endfor %}</span>{% endif %}
+      {% if post.tags %}<span class="tags">{% for t in post.tags %}<a class="tag" href="{{ site.basePath }}/tag/{{ t }}/">#{{ t }}</a>{% endfor %}</span>{% endif %}
     </article>
     {% endfor %}
   </div>

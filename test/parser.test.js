@@ -28,6 +28,16 @@ test('parses frontmatter, slug, collection, date and excerpt', async (t) => {
   assert.match(parsed.content, /<strong>world<\/strong>/);
 });
 
+test('demotes the first content h1 so pages have a single h1 from the template', async (t) => {
+  const dir = tempDir();
+  t.after(() => cleanup(dir));
+  const file = writeFile(dir, 'src/page.md', '---\ntitle: Page\n---\n\n# Big Heading\n\n## Sub\n\n# Second H1\n');
+  const parsed = await parseMarkdownFile(file, dir);
+  assert.match(parsed.content, /<h2>Big Heading<\/h2>/);
+  assert.match(parsed.content, /<h1>Second H1<\/h1>/);
+  assert.equal((parsed.content.match(/<h1/g) || []).length, 1);
+});
+
 test('honours explicit slug and draft status', async (t) => {
   const dir = tempDir();
   t.after(() => cleanup(dir));

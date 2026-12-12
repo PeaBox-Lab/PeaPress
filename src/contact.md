@@ -16,6 +16,6 @@ form:
       required: true
 ---
 
-# Contact Us
-
 Have a question? Send us a message below.
+
+> **Demo form:** this page posts to a placeholder Formspree endpoint (`your-form-id`). Replace `form.endpoint` in `src/contact.md` with your own form service to receive submissions.

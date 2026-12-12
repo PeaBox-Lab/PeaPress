@@ -30,16 +30,45 @@
         <span>{{ site.title }}</span>
       </a>
       <nav class="site-nav" aria-label="Main navigation">
-        <a href="{{ site.basePath }}/">Home</a>
-        {% for p in collections.pages %}{% if p.url != '/' and p.url != '/search/' %}<a href="{{ site.basePath }}{{ p.url }}">{{ p.title }}</a>{% endif %}{% endfor %}
-        {% if collections.posts and collections.posts.length %}<a href="{{ site.basePath }}/blog/">Writing</a>{% endif %}
-        <a href="{{ site.basePath }}/search/">Search</a>
+        <a href="{{ site.basePath }}/"{% if page.url == '/' %} aria-current="page"{% endif %}>Home</a>
+        {% for p in collections.pages %}{% if p.url != '/' and p.url != '/search/' and p.url != '/blog/' %}<a href="{{ site.basePath }}{{ p.url }}"{% if page.url == p.url %} aria-current="page"{% endif %}>{{ p.title }}</a>{% endif %}{% endfor %}
+        {% if collections.posts and collections.posts.length %}<a href="{{ site.basePath }}/blog/"{% if page.url == '/blog/' %} aria-current="page"{% endif %}>Writing</a>{% endif %}
+        <a href="{{ site.basePath }}/search/"{% if page.url == '/search/' %} aria-current="page"{% endif %}>Search</a>
       </nav>
     </div>
   </header>
 
-  <main id="main" class="site-content container">
+  <main id="main" class="site-content container" tabindex="-1">
     {% block content %}{% endblock %}
+
+    {% if page.form %}
+    <form class="peapress-form" method="post" action="{{ page.form.endpoint }}">
+      {% for f in page.form.fields %}
+      <div class="form-field">
+        <label for="field-{{ f.name }}">{{ f.label or f.name }}{% if f.required %} *{% endif %}</label>
+        {% if f.type == 'textarea' or f.name == 'message' %}
+        <textarea id="field-{{ f.name }}" name="{{ f.name }}" rows="5" placeholder="{{ f.label }}" {% if f.required %}required{% endif %}></textarea>
+        {% else %}
+        <input type="{{ f.type or 'text' }}" id="field-{{ f.name }}" name="{{ f.name }}" placeholder="{{ f.label }}"
+          {% if f.name == 'email' %}autocomplete="email"{% elif f.name == 'name' %}autocomplete="name"{% endif %}
+          {% if f.required %}required{% endif %} />
+        {% endif %}
+      </div>
+      {% endfor %}
+      <button class="btn" type="submit">Send</button>
+    </form>
+    {% endif %}
+
+    {% if site.comments and site.comments.provider == 'utterances' %}
+    <section class="comments" aria-label="Comments">
+      <script src="https://utteranc.is/client.js"
+              repo="{{ site.comments.repo }}"
+              issue-term="{{ site.comments.issueTerm or 'pathname' }}"
+              theme="{{ site.comments.theme or 'github-light' }}"
+              crossorigin="anonymous"
+              async></script>
+    </section>
+    {% endif %}
   </main>
 
   <footer class="site-footer">
@@ -49,32 +78,10 @@
     </div>
   </footer>
 
-  {% if page.form %}
-  <div class="container">
-    <form class="peapress-form" method="post" action="{{ page.form.endpoint }}">
-      {% for f in page.form.fields %}
-      <label>
-        <span>{{ f.label or f.name }}</span>
-        <input type="{{ f.type or 'text' }}" name="{{ f.name }}" placeholder="{{ f.label }}" {% if f.required %}required{% endif %} />
-      </label>
-      {% endfor %}
-      <button class="btn" type="submit">Send</button>
-    </form>
-  </div>
-  {% endif %}
-
   {% if site.analytics %}
     {% for a in site.analytics %}
     <script src="{{ a.src }}" {% if a.async %}async{% endif %}></script>
     {% endfor %}
-  {% endif %}
-  {% if site.comments and site.comments.provider == 'utterances' %}
-    <script src="https://utteranc.is/client.js"
-          repo="{{ site.comments.repo }}"
-          issue-term="{{ site.comments.issueTerm or 'pathname' }}"
-          theme="{{ site.comments.theme or 'github-light' }}"
-          crossorigin="anonymous"
-          async></script>
   {% endif %}
 </body>
 </html>

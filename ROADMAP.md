@@ -193,13 +193,13 @@ and makes the surface simple enough for a first-time user.
 - [x] Launcher dependency check includes `js-yaml` and the MCP SDK; `engines.node >= 18` declared; `.dockerignore` added.
 - [x] `new` refuses to overwrite existing files without `--force`; README CLI block synced (init/deploy/publish/mcp).
 
-### Iteration 2 — UI revamp
-- [ ] Content H1s demoted to H2 at parse time; CSS `.hero + .prose h1` hack removed.
-- [ ] Hero + latest-posts blocks only on the homepage; list pages render their body content.
-- [ ] Real 404 template (full chrome) written to both `404/index.html` and `404.html`.
-- [ ] Nav de-duplicated with `aria-current`; form/comments inside `<main>` with proper `label for`/`id`, textarea and autocomplete.
-- [ ] Search: `role="search"` form, `?q=` sync, loading/empty/error/no-results states, excerpts in hits, `<noscript>` fallback.
-- [ ] Post prev/next navigation; print stylesheet; `clean` theme dark-mode fix; dead `static/style.css` removed; demo posts gain descriptions.
+### Iteration 2 — UI revamp ✅ SHIPPED
+- [x] Content H1s demoted to H2 at parse time; CSS `.hero + .prose h1` hack removed.
+- [x] Hero + latest-posts blocks only on the homepage; list pages render their body content.
+- [x] Real 404 template (full chrome) written to both `404/index.html` and `404.html`; excluded from sitemap/search/llms/MCP indexes.
+- [x] Nav de-duplicated with `aria-current`; form/comments inside `<main>` with proper `label for`/`id`, textarea and autocomplete.
+- [x] Search: `role="search"` form, `?q=` sync, loading/empty/error/no-results states, excerpts in hits, `<noscript>` fallback.
+- [x] Post prev/next navigation; print stylesheet; `clean` theme dark-mode fix; dead `static/style.css` removed; demo posts gain descriptions.
 
 ### Iteration 3 — CLI cleanup
 - [ ] Grouped help (Create / Dev / Check / Ship / Extend) generated from one command registry; `mcp` documented.

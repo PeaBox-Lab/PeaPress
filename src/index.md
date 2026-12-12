@@ -1,10 +1,8 @@
 ---
-title: Home
+title: Welcome to PeaPress
 slug: /
 description: Launch, write, theme, build and deploy a PeaPress site in minutes — the complete quick-start guide.
 ---
-
-# Welcome to PeaPress
 
 PeaPress is a **simple static site generator** inspired by
 [Grav](https://getgrav.org), [Astro](https://astro.build) and

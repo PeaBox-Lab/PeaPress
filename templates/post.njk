@@ -20,7 +20,11 @@
   <div class="prose">{{ content | safe }}</div>
 
   <footer class="post-footer">
-    <a href="{{ site.basePath }}/blog/">&larr; Back to all posts</a>
+    <nav class="post-nav" aria-label="Post navigation">
+      {% if olderPost %}<a href="{{ site.basePath }}{{ olderPost.url }}">&larr; Older: {{ olderPost.title }}</a>{% endif %}
+      <a href="{{ site.basePath }}/blog/">All posts</a>
+      {% if newerPost %}<a href="{{ site.basePath }}{{ newerPost.url }}">Newer: {{ newerPost.title }} &rarr;</a>{% endif %}
+    </nav>
   </footer>
 </article>
 {% endblock %}

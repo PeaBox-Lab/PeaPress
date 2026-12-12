@@ -3,8 +3,6 @@ title: About
 slug: /about/
 ---
 
-# About PeaPress
-
 PeaPress started as a tiny static site generator with a big heart.
 
 We believe publishing should be simple: write Markdown, add some frontmatter,

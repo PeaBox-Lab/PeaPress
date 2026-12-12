@@ -1,22 +1,27 @@
 {% extends "base.njk" %}
 {% block title %}{{ page.title or site.title }} · {{ site.title }}{% endblock %}
 {% block content %}
+{% if page.url == '/' %}
 <section class="hero">
   <span class="eyebrow">{{ site.tagline or 'Welcome' }}</span>
   <h1>{{ page.title or site.title }}</h1>
   {% if page.description %}<p>{{ page.description }}</p>{% else %}<p>{{ site.tagline or 'A fast, file-based website built with PeaPress.' }}</p>{% endif %}
   <div class="hero-actions">
-    {% if page.url == '/' %}<a class="btn" href="#launch">Build your site &rarr;</a>{% endif %}
-    {% if collections.posts and collections.posts.length %}<a class="btn btn-ghost" href="{{ site.basePath }}/blog/">Explore the blog</a>{% endif %}
-    {% for p in collections.pages %}
-      {% if loop.index0 < 2 %}<a class="btn btn-ghost" href="{{ site.basePath }}{{ p.url }}">{{ p.title }}</a>{% endif %}
-    {% endfor %}
+    {% if collections.posts and collections.posts.length %}<a class="btn" href="{{ site.basePath }}/blog/">Read the latest writing &rarr;</a>{% endif %}
+    <a class="btn btn-ghost" href="{{ site.basePath }}/search/">Search the site</a>
   </div>
 </section>
+{% else %}
+<header class="page-header">
+  <span class="eyebrow">{{ site.tagline or 'Welcome' }}</span>
+  <h1>{{ page.title or site.title }}</h1>
+  {% if page.description %}<p class="post-lede">{{ page.description }}</p>{% endif %}
+</header>
+{% endif %}
 
 <div class="prose">{{ content | safe }}</div>
 
-{% if collections.posts and collections.posts.length %}
+{% if page.url == '/' and collections.posts and collections.posts.length %}
 <section class="section">
   <div class="section-heading">
     <h2>Latest writing</h2>

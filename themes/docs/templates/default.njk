@@ -4,9 +4,9 @@
   <aside class="docs-sidebar">
     <span class="eyebrow">Contents</span>
     <nav aria-label="Documentation pages">
-      <a href="/">Overview</a>
-      {% for p in collections.pages %}<a href="{{ p.url }}">{{ p.title }}</a>{% endfor %}
-      {% for p in collections.posts %}<a href="{{ p.url }}">{{ p.title }}</a>{% endfor %}
+      <a href="{{ site.basePath }}/"{% if page.url == '/' %} aria-current="page"{% endif %}>Overview</a>
+      {% for p in collections.pages %}<a href="{{ site.basePath }}{{ p.url }}"{% if page.url == p.url %} aria-current="page"{% endif %}>{{ p.title }}</a>{% endfor %}
+      {% for p in collections.posts %}<a href="{{ site.basePath }}{{ p.url }}"{% if page.url == p.url %} aria-current="page"{% endif %}>{{ p.title }}</a>{% endfor %}
     </nav>
   </aside>
   <article class="docs-main prose">
