@@ -1,0 +1,63 @@
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const { execFileSync } = require('child_process');
+const path = require('path');
+const { tempDir, writeFile, cleanup } = require('./helpers');
+
+const CLI = path.join(__dirname, '..', 'peapress.js');
+
+function run(args, cwd) {
+  try {
+    return { code: 0, out: execFileSync(process.execPath, [CLI, ...args], { cwd, encoding: 'utf8', timeout: 120000, stdio: 'pipe' }) };
+  } catch (e) {
+    return { code: e.status, out: (e.stdout || '') + (e.stderr || '') };
+  }
+}
+
+test('--version prints the package version', (t) => {
+  const dir = tempDir();
+  t.after(() => cleanup(dir));
+  const { code, out } = run(['--version'], dir);
+  assert.equal(code, 0);
+  assert.match(out, /^peapress \d+\.\d+\.\d+/);
+});
+
+test('unknown commands print help to stderr and exit 1', (t) => {
+  const dir = tempDir();
+  t.after(() => cleanup(dir));
+  const { code, out } = run(['definitely-not-a-command'], dir);
+  assert.equal(code, 1);
+  assert.match(out, /Create/);
+  assert.match(out, /publish/);
+});
+
+test('--help is grouped by intent and documents mcp', (t) => {
+  const dir = tempDir();
+  t.after(() => cleanup(dir));
+  const { code, out } = run(['--help'], dir);
+  assert.equal(code, 0);
+  for (const group of ['Create', 'Develop', 'Build & ship', 'Check', 'Extend']) assert.match(out, new RegExp(group));
+  assert.match(out, /mcp/);
+});
+
+test('--site flag targets another directory', (t) => {
+  const dir = tempDir();
+  t.after(() => cleanup(dir));
+  writeFile(dir, 'src/index.md', '---\ntitle: Home\nslug: /\n---\n\n# Home\n');
+  const other = tempDir();
+  t.after(() => cleanup(other));
+  const { code, out } = run(['build', '--site', dir], other);
+  assert.equal(code, 0, out);
+  const fs = require('fs');
+  assert.ok(fs.existsSync(path.join(dir, 'dist', 'index.html')));
+});
+
+test('doctor --json emits a parseable envelope', (t) => {
+  const dir = tempDir();
+  t.after(() => cleanup(dir));
+  writeFile(dir, 'src/index.md', '---\ntitle: Home\n---\n\n# Home\n');
+  const { out } = run(['doctor', '--json', dir], dir);
+  const parsed = JSON.parse(out);
+  assert.equal(parsed.command, 'doctor');
+  assert.ok(Array.isArray(parsed.checks));
+});

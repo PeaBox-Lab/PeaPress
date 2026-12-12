@@ -45,14 +45,25 @@ Output goes to `dist/` — deployable to any static host (Netlify, Vercel, Cloud
 
 | Command | Description |
 |---|---|
+| `peapress init <name> [--template cli\|starter] [--theme <name>]` | Scaffold a new site |
 | `peapress start` / `peapress serve` | One-click: install if needed, build if stale, serve + open browser |
 | `peapress setup` | Install + build once, then exit |
-| `peapress build` | Build the site into `dist/` |
+| `peapress build [--drafts] [--no-images] [--json]` | Build the site into `dist/` |
 | `peapress dev` | Watch mode + dev server at `http://localhost:8080` |
-| `peapress new <name> [collection]` | Scaffold a new content file |
+| `peapress new <name> [collection] [--force]` | Scaffold a new content file |
 | `peapress ai --prompt "..." --title "..." --collection posts [--tags a,b]` | Generate new content via AI |
+| `peapress deploy serve \| config <target>` | Preview the build / write host config |
+| `peapress publish <target>` | Validate + build + audit + host config (netlify, vercel, github-pages, cloudflare-pages, firebase) |
 | `peapress multi [siteDir]` | Build multiple sites from sites.yaml |
-| `peapress --help` | Show help |
+| `peapress validate [--strict] [--json]` | Content/frontmatter/link checks |
+| `peapress audit [--json]` | dist/ SEO/a11y + broken-link crawl |
+| `peapress doctor [--json]` | Environment/project health |
+| `peapress smoke [--json]` | Quick smoke tests |
+| `peapress theme list\|install\|use\|new` | Manage themes |
+| `peapress mcp` | Start the MCP stdio content server |
+| `peapress --version` / `peapress --help` | Version / grouped help |
+
+Every command also accepts `--site <dir>`; check commands accept `--json`.
 
 ---
 

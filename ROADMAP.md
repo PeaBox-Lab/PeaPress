@@ -201,11 +201,11 @@ and makes the surface simple enough for a first-time user.
 - [x] Search: `role="search"` form, `?q=` sync, loading/empty/error/no-results states, excerpts in hits, `<noscript>` fallback.
 - [x] Post prev/next navigation; print stylesheet; `clean` theme dark-mode fix; dead `static/style.css` removed; demo posts gain descriptions.
 
-### Iteration 3 — CLI cleanup
-- [ ] Grouped help (Create / Dev / Check / Ship / Extend) generated from one command registry; `mcp` documented.
-- [ ] `--version`/`-V`; uniform `--site <dir>` (positionals kept for compatibility); `--json` envelope on check commands.
-- [ ] `multi [siteDir]` honors its argument; `start setup` positional hack documented or removed.
-- [ ] README/USER-GUIDE command tables generated from the registry to stop drift.
+### Iteration 3 — CLI cleanup ✅ SHIPPED
+- [x] Grouped help (Create / Develop / Build & ship / Check / Extend); `mcp` documented; duplicate Usage+Commands lists merged.
+- [x] `--version`/`-V`; uniform `--site <dir>` (positionals kept for compatibility); `--json` envelopes on doctor/smoke (build/validate/audit already had it).
+- [x] `multi [siteDir]` honors its argument; unknown commands print help to stderr with exit 1.
+- [x] USER-GUIDE §1 command table synced (init/deploy/publish/mcp/--site/--json); README already synced in iteration 1.
 
 ### Iteration 4 — QA & proof
 - [ ] Full unit suite + smoke + build/validate/audit/multi green.

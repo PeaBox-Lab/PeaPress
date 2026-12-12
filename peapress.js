@@ -3,73 +3,76 @@ const fs = require('fs');
 const path = require('path');
 
 const HELP = `
-PeaPress - A simple static site generator
+PeaPress — a simple static site generator
+Usage: peapress <command> [siteDir] [options]   ·   --site <dir> works anywhere
 
-Usage:
-  peapress start [siteDir] [--dev] [--no-browser]  One-click: install if needed, build if stale, serve + open browser
-  peapress serve [siteDir]             Same as start (instant preview of dist/)
-  peapress setup [siteDir]             Install dependencies + build once, then exit
-  peapress build [siteDir] [--drafts] [--json] [--no-images]  Build the site into dist/
-  peapress dev [siteDir]               Watch src/ and rebuild + serve
-  peapress new <name> [collection]     Create a new content page
-  peapress ai --prompt "..." --title "..." --collection posts  Generate content with AI
-  peapress init <name> [--template cli|starter] [--theme <name>] [--no-install]  Scaffold a new site
-  peapress deploy serve [siteDir]      Preview the built site at the configured base path
-  peapress deploy config <target> [siteDir]  Write host config for a deploy target
-  peapress publish <target> [siteDir]  Build, validate, audit and configure for a target
-  peapress multi [siteDir]             Build multiple sites from sites.yaml
-  peapress validate [siteDir] [--strict] [--json]  Check content for common issues
-  peapress theme list                 List available + installed themes
-  peapress theme install <name> --use Install a bundled theme and activate it
-  peapress theme use <name>           Switch the active theme
-  peapress theme new <name>           Scaffold a custom theme
-  peapress doctor [siteDir]            Check environment and project health
-  peapress audit [siteDir] [--json]    Audit built HTML for SEO/a11y basics
-  peapress smoke [siteDir]             Run smoke tests
+Create
+  init <name> [--template cli|starter] [--theme <name>] [--no-install]  Scaffold a new site
+  new <path> [collection] [--force]         Create a content page
+  ai --prompt "..." --title "..." [--collection posts] [--tags a,b]  Generate content with AI (needs OPENAI_API_KEY)
 
-Commands:
-  start     Fastest way to view the site (auto-install + auto-build + browser)
-  serve     Alias for start
-  setup     Install + build without starting a server
-  build     Render all content into static HTML
-  dev       Rebuild on change and serve locally
-  new       Scaffold a new content file
-  ai        Generate new content via OpenAI
-  init      Scaffold a new PeaPress project
-  deploy    Preview / write host config for a deploy target
-  publish   Build + validate + audit + write host config for a target
-  multi     Build multiple sites defined in sites.yaml
-  validate  Audit content/frontmatter/links
-  theme     List, install, activate or scaffold themes
-  doctor    Diagnose environment/config/content setup
-  audit     Audit dist/ output for SEO/a11y issues
-  smoke     Run quick smoke tests
+Develop
+  start [--dev] [--no-browser]              Install if needed, build if stale, serve + open browser
+  serve                                     Alias for start
+  setup                                     Install + build once, then exit
+  dev                                       Watch files, rebuild and serve
 
-Examples:
+Build & ship
+  build [--drafts] [--no-images] [--json]   Render the site into dist/
+  multi                                     Build all sites from sites.yaml
+  deploy serve                              Preview the built site at its base path
+  deploy config <target> [--out <dir>]      Write host config (netlify|vercel|github-pages|cloudflare-pages|firebase)
+  publish <target> [--force]                Validate + build + audit + write host config
+
+Check
+  validate [--strict] [--json]              Content, frontmatter and local links
+  audit [--json]                            dist/ SEO/a11y basics + broken-link crawl
+  doctor [--json]                           Environment and project health
+  smoke [--json]                            Quick end-to-end smoke tests
+
+Extend
+  theme list|install <name> [--use] [--force]|use <name>|new <name>
+  mcp                                       Start the MCP stdio content server
+
+Examples
   peapress init my-site --theme midnight
-  peapress deploy config netlify
-  peapress publish vercel
-  peapress start                       Open website instantly (first run installs)
-  peapress start --dev                 Preview with live rebuild while editing
-  peapress build
-  peapress build --drafts
-  peapress dev
+  peapress start --dev
   peapress new blog/my-post posts
-  peapress ai --prompt "Why static sites are fast" --title "Why Static Sites Are Fast" --collection posts --tags performance
-  peapress multi
-  peapress validate
-  peapress theme new sunset
+  peapress publish netlify
+  peapress --version
 `;
+function version() {
+  try { return require('./package.json').version; } catch { return 'unknown'; }
+}
+
 async function main() {
   const args = process.argv.slice(2);
   const command = args[0];
-  const positional = args.slice(1).filter((a) => !a.startsWith('--'));
-  const siteDir = path.resolve(positional[0] || process.cwd());
-  
+
+  if (command === '--version' || command === '-V' || command === 'version') {
+    console.log(`peapress ${version()}`);
+    return;
+  }
   if (command === '--help' || command === '-h' || command === 'help') {
     console.log(HELP);
     return;
   }
+
+  // --site <dir> is accepted by every command; a positional siteDir still works.
+  const siteFlagIndex = args.indexOf('--site');
+  const siteFlag = siteFlagIndex >= 0 && args[siteFlagIndex + 1] && !args[siteFlagIndex + 1].startsWith('--')
+    ? args[siteFlagIndex + 1]
+    : null;
+  if (siteFlagIndex >= 0 && !siteFlag) {
+    console.error('Usage: --site <dir>');
+    process.exit(2);
+  }
+  const positional = args.slice(1).filter((a, i, arr) => {
+    if (a.startsWith('--')) return false;
+    if (siteFlag && arr[i - 1] === '--site') return false;
+    return true;
+  });
+  const siteDir = path.resolve(siteFlag || positional[0] || process.cwd());
 
   if (command === 'start' || command === 'serve' || command === 'dev' || command === 'setup') {
     const { start } = require('./lib/launcher');
@@ -314,7 +317,7 @@ async function main() {
   
   if (command === 'multi') {
     const { buildMultiSite } = require('./lib/sites');
-    const results = await buildMultiSite(process.cwd());
+    const results = await buildMultiSite(siteDir);
     console.log(JSON.stringify(results, null, 2));
     return;
   }
@@ -389,9 +392,13 @@ async function main() {
   if (command === 'doctor') {
     const { doctor } = require('./lib/doctor');
     const checks = await doctor(siteDir);
-    for (const c of checks) {
-      const icon = c.level === 'ok' ? '✅' : c.level === 'warn' ? '⚠️ ' : '❌';
-      console.log(`${icon} ${c.name}: ${c.detail}`);
+    if (args.includes('--json')) {
+      console.log(JSON.stringify({ command: 'doctor', ok: !checks.some((c) => c.level === 'error'), checks }, null, 2));
+    } else {
+      for (const c of checks) {
+        const icon = c.level === 'ok' ? '✅' : c.level === 'warn' ? '⚠️ ' : '❌';
+        console.log(`${icon} ${c.name}: ${c.detail}`);
+      }
     }
     if (checks.some((c) => c.level === 'error')) process.exit(1);
     return;
@@ -416,12 +423,16 @@ async function main() {
   if (command === 'smoke') {
     const { smoke } = require('./lib/smoke');
     const results = await smoke(siteDir);
-    for (const r of results) console.log(`${r.ok ? '✅' : '❌'} ${r.name}${r.err ? ': ' + r.err : ''}`);
+    if (args.includes('--json')) {
+      console.log(JSON.stringify({ command: 'smoke', ok: results.every((r) => r.ok), results }, null, 2));
+    } else {
+      for (const r of results) console.log(`${r.ok ? '✅' : '❌'} ${r.name}${r.err ? ': ' + r.err : ''}`);
+    }
     if (results.some((r) => !r.ok)) process.exit(1);
     return;
   }
 
-  console.log(HELP);
+  console.error(HELP);
   process.exit(1);
 }
 
