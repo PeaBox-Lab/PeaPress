@@ -13,6 +13,7 @@ Markdown sources that ship in the repository (`USER-GUIDE.md`, `THEMES.md`,
 - [User Guide](/guide/) — installation, content model, CLI, deployment.
 - [Themes](/themes/) — the bundled theme catalog and how to customize.
 - [Roadmap](/roadmap/) — where PeaPress is headed.
+- [Changelog](/changelog/) — what changed in each release.
 
 ## The short version
 
