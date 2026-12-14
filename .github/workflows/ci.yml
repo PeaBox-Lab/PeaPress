@@ -22,3 +22,7 @@ jobs:
           node -e "const r=require('./dist/.peapress-report.json'); const w=(r.budgets&&r.budgets.warnings)||[]; if(w.length){console.error('Budget exceeded:',w.join('; ')); process.exit(1);} console.log('Budgets OK:', r.pages, 'pages,', r.totalBytes, 'bytes');"
       - run: node peapress.js audit
       - run: node peapress.js smoke
+      - name: Docs site (dogfood gate)
+        run: |
+          node peapress.js build docs
+          node peapress.js check docs
