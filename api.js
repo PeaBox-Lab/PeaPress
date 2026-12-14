@@ -22,6 +22,7 @@ const initModule = require('./lib/init');
 const pluginsModule = require('./lib/plugins');
 const schemasModule = require('./lib/schemas');
 const redirectsModule = require('./lib/redirects');
+const searchModule = require('./lib/search');
 
 module.exports = {
   /** Build a site. Options: { siteDir, outputDir, includeDrafts, skipImages, changedFiles, configOverride }. */
@@ -83,4 +84,9 @@ module.exports = {
     validateRedirects: redirectsModule.validateRedirects,
     toRedirectLines: redirectsModule.toRedirectLines,
   },
+
+  /** Search a built site's index. Returns [] when dist/search.json is missing. */
+  searchSite: searchModule.searchSite,
+  searchEntries: searchModule.searchEntries,
+  loadSearchIndex: searchModule.loadSearchIndex,
 };

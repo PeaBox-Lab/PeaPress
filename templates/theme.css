@@ -115,6 +115,9 @@ p { margin: 0 0 1.1em; }
 .site-nav { display: flex; align-items: center; gap: .25rem; margin-left: auto; flex-wrap: wrap; }
 .site-nav a { color: var(--muted); padding: .45rem .7rem; border-radius: 8px; font-size: .93rem; font-weight: 550; }
 .site-nav a:hover { color: var(--text); background: var(--surface-2); }
+.lang-switch { display: inline-flex; gap: .35rem; margin-left: .4rem; }
+.lang-switch a { padding: .3rem .6rem; border: 1px solid var(--border); border-radius: 999px; font-size: .8rem; font-weight: 700; }
+.lang-switch a[aria-current="true"] { color: var(--text); background: var(--surface-2); }
 .header-cta { margin-left: .25rem; }
 
 /* Buttons */

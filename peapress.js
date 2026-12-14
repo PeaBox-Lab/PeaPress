@@ -23,6 +23,8 @@ Build & ship
   deploy serve                              Preview the built site at its base path
   deploy config <target> [--out <dir>]      Write host config (netlify|vercel|github-pages|cloudflare-pages|firebase)
   publish <target> [--force]                Validate + build + audit + write host config
+  search <query> [--limit N] [--json]       Search the built site (dist/search.json)
+  clean                                     Remove dist/, dist-sites/ and .cache/
 
 Check
   check [--strict] [--json]                 Validate + audit + doctor in one pass
@@ -44,7 +46,7 @@ Examples
   peapress publish netlify
   peapress --version
 `;
-const COMMANDS = ['init', 'create', 'new', 'ai', 'start', 'serve', 'setup', 'dev', 'build', 'multi', 'deploy', 'publish', 'validate', 'audit', 'doctor', 'smoke', 'check', 'theme', 'plugin', 'mcp', 'completion'];
+const COMMANDS = ['init', 'create', 'new', 'ai', 'start', 'serve', 'setup', 'dev', 'build', 'multi', 'deploy', 'publish', 'validate', 'audit', 'doctor', 'smoke', 'check', 'search', 'clean', 'theme', 'plugin', 'mcp', 'completion'];
 
 function generateCompletion(shell) {
   const list = COMMANDS.join(' ');
@@ -281,13 +283,13 @@ async function main() {
   if (command === 'new') {
     const name = args[1];
     const collection = args[2] || 'pages';
-    const siteDir = process.cwd();
+    const newSiteDir = siteFlag ? path.resolve(siteDir) : process.cwd();
     if (!name) {
-      console.error('Usage: peapress new <name> [collection] [--force]');
+      console.error('Usage: peapress new <name> [collection] [--force] [--site <dir>]');
       process.exit(1);
     }
     const fileName = name.replace(/^\/+|\/+$/g, '');
-    const contentDir = findContentDirForNew(siteDir);
+    const contentDir = findContentDirForNew(newSiteDir);
     const dir = path.join(contentDir, ...fileName.split('/').slice(0, -1));
     fs.mkdirSync(dir, { recursive: true });
     const baseName = fileName.split('/').pop();
@@ -387,13 +389,14 @@ async function main() {
       process.exit(1);
     }
     const { content, frontmatter } = await generateMarkdown({ prompt, title, collection, tags });
-    const contentDir = findContentDirForNew(process.cwd());
+    const aiSiteDir = siteFlag ? path.resolve(siteDir) : process.cwd();
+    const contentDir = findContentDirForNew(aiSiteDir);
     const dir = path.join(contentDir, ...String(collection).split('/').filter(Boolean));
     fs.mkdirSync(dir, { recursive: true });
     const slug = String(title).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
     const filePath = path.join(dir, slug + '.md');
     fs.writeFileSync(filePath, frontmatter + '\n' + content);
-    console.log(`AI content generated and written to ${path.relative(process.cwd(), filePath)}`);
+    console.log(`AI content generated and written to ${path.relative(aiSiteDir, filePath)}`);
     return;
   }
   
@@ -504,6 +507,65 @@ async function main() {
     }
     console.error('Usage: peapress plugin list | new <name>');
     process.exit(1);
+  }
+
+  if (command === 'search') {
+    const { loadSearchIndex, searchEntries } = require('./lib/search');
+    // Query = first positional that isn't the --site value or a site directory.
+    let queryParts = positional.slice();
+    let searchSiteDir = siteFlag ? siteDir : process.cwd();
+    if (!siteFlag && queryParts.length > 1) {
+      const maybeDir = queryParts[queryParts.length - 1];
+      try {
+        if (fs.statSync(maybeDir).isDirectory()) {
+          searchSiteDir = path.resolve(maybeDir);
+          queryParts = queryParts.slice(0, -1);
+        }
+      } catch {}
+    }
+    const query = queryParts.join(' ').trim();
+    if (!query) {
+      console.error('Usage: peapress search <query> [siteDir] [--limit N] [--json]');
+      process.exit(2);
+    }
+    const limitIndex = args.indexOf('--limit');
+    const limit = limitIndex >= 0 && args[limitIndex + 1] && !args[limitIndex + 1].startsWith('--') ? Number(args[limitIndex + 1]) : 20;
+    const entries = loadSearchIndex(searchSiteDir);
+    if (!entries) {
+      console.error('No search index found in dist/search.json — run `peapress build` first.');
+      process.exit(1);
+    }
+    const results = searchEntries(entries, query, limit);
+    if (args.includes('--json')) {
+      console.log(JSON.stringify({ command: 'search', query, total: results.length, results }, null, 2));
+    } else if (!results.length) {
+      console.log(`No results for "${query}".`);
+    } else {
+      console.log(`${results.length} result(s) for "${query}":`);
+      for (const r of results) {
+        console.log(`  ${r.title} — ${r.url}${r.date ? ` (${r.date})` : ''}`);
+        if (r.excerpt) console.log(`    ${r.excerpt.slice(0, 120)}`);
+      }
+    }
+    return;
+  }
+
+  if (command === 'clean') {
+    const cleanDir = siteFlag ? siteDir : (positional[0] && statSyncSafe(positional[0]) ? siteDir : process.cwd());
+    if (cleanDir === path.parse(cleanDir).root) {
+      console.error('Refusing to clean the filesystem root.');
+      process.exit(1);
+    }
+    const removed = [];
+    for (const name of ['dist', 'dist-sites', '.cache']) {
+      const target = path.join(cleanDir, name);
+      if (fs.existsSync(target)) {
+        fs.rmSync(target, { recursive: true, force: true });
+        removed.push(name + '/');
+      }
+    }
+    console.log(removed.length ? `Removed ${removed.join(', ')} from ${cleanDir}` : `Nothing to clean in ${cleanDir}`);
+    return;
   }
 
   if (command === 'doctor') {

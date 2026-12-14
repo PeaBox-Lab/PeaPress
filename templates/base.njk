@@ -44,6 +44,11 @@
           <a href="{{ site.basePath }}/search/"{% if page.url == '/search/' %} aria-current="page"{% endif %}>Search</a>
         {% endif %}
         {% if site.themeToggle %}<pea-theme-toggle></pea-theme-toggle>{% endif %}
+        {% if page.translations %}
+        <span class="lang-switch" aria-label="Language">
+          {% for lang, href in page.translations %}<a href="{{ href }}" hreflang="{{ lang }}"{% if page.lang == lang %} aria-current="true"{% endif %}>{{ lang | upper }}</a>{% endfor %}
+        </span>
+        {% endif %}
       </nav>
     </div>
   </header>

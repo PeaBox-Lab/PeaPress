@@ -51,6 +51,8 @@ test('i18n routes language trees, links hreflang and emits per-language feeds', 
   const es = read(dir, 'dist/es/about/index.html');
   assert.match(es, /<html lang="es"/);
   assert.match(es, /hreflang="en" href="https:\/\/example\.com\/about\/"/);
+  assert.match(es, /class="lang-switch"/);
+  assert.match(es, /href="https:\/\/example\.com\/about\/"[^>]*>EN</);
 });
 
 test('web component files are copied into dist and fingerprinted when referenced', async (t) => {

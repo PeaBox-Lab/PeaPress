@@ -10,6 +10,18 @@ All notable changes to PeaPress are documented here. Versions follow
 [major.minor.patch](https://semver.org): minor = new capability,
 patch = fixes.
 
+## 3.7.0 — CLI ergonomics & plugin loading
+
+- `peapress search <query>` queries the built search index from the
+  terminal (also `peapress.searchSite` in the API).
+- `peapress clean` removes `dist/`, `dist-sites/` and `.cache/`.
+- Plugins load by bare package name from `node_modules` as well as by
+  file path (`plugins: [my-plugin]`).
+- Unchanged pages are no longer rewritten on rebuild (mtimes preserved
+  for deploy sync).
+- Language switcher in the starter header when translations exist.
+- `new`/`ai` honor `--site`.
+
 ## 3.6.0 — Developer API, MCP tools & admin sections
 
 - Programmatic API at `peapress/api`: build, loadSite, parse, validate,

@@ -35,5 +35,7 @@ test('api builds and inspects a site end to end', async (t) => {
   assert.equal(report.files, 1);
   const audit = peapress.auditDist(path.join(dir, 'dist'), site);
   assert.ok(Array.isArray(audit.issues));
+  const hits = peapress.searchSite(dir, 'Home');
+  assert.ok(hits.length >= 1 && hits[0].url === '/');
   assert.ok(peapress.themes.listThemes(dir).some((theme) => theme.name === 'ocean'));
 });

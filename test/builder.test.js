@@ -158,6 +158,42 @@ test('configOverride can switch the active theme per build', async (t) => {
   assert.match(read(dir, 'out-clean/index.html'), /class="theme-clean"/);
 });
 
+test('plugins can load by package name from node_modules', async (t) => {
+  const dir = tempDir();
+  t.after(() => cleanup(dir));
+  writeFile(dir, 'config.yaml', 'plugins:\n  - my-marker-plugin\n');
+  writeFile(dir, 'node_modules/my-marker-plugin/index.js', [
+    'module.exports = {',
+    "  name: 'my-marker-plugin',",
+    "  hooks: { 'page:afterRender': (html) => html.replace('</body>', '<div id=\"pkg-marker\"></div></body>') },",
+    '};',
+  ].join('\n'));
+  writeFile(dir, 'src/index.md', '---\ntitle: Home\nslug: /\n---\n\n# Home\n');
+
+  await build({ siteDir: dir });
+  assert.match(read(dir, 'dist/index.html'), /id="pkg-marker"/);
+});
+
+test('unchanged pages are not rewritten on incremental rebuild', async (t) => {
+  const dir = tempDir();
+  t.after(() => cleanup(dir));
+  const srcFile = writeFile(dir, 'src/index.md', '---\ntitle: Home\nslug: /\n---\n\n# Home\n');
+  writeFile(dir, 'src/other.md', '---\ntitle: Other\nslug: /other/\n---\n\n# Other\n');
+
+  await build({ siteDir: dir });
+  const file = path.join(dir, 'dist', 'index.html');
+  const first = fs.statSync(file).mtimeMs;
+
+  // Touch the source (mtime changes, content identical) and rebuild
+  // incrementally: the page re-renders but its output is byte-identical,
+  // so the file must not be rewritten.
+  await new Promise((r) => setTimeout(r, 30));
+  writeFile(dir, 'src/index.md', '---\ntitle: Home\nslug: /\n---\n\n# Home\n');
+  const result = await build({ siteDir: dir, changedFiles: [srcFile] });
+  assert.equal(result.incremental, true);
+  assert.equal(fs.statSync(file).mtimeMs, first, 'identical output must not be rewritten');
+});
+
 test('incremental build removes output for a newly drafted page', async (t) => {
   const dir = tempDir();
   t.after(() => cleanup(dir));

@@ -44,6 +44,8 @@ Output goes to `dist/` — deployable to any static host (Netlify, Vercel, Cloud
 | `peapress audit [--json]` | dist/ SEO/a11y + broken-link crawl |
 | `peapress doctor [--json]` | Environment/project health |
 | `peapress smoke [--json]` | Quick smoke tests |
+| `peapress search <query> [siteDir] [--limit N] [--json]` | Search the built site index |
+| `peapress clean [siteDir]` | Remove `dist/`, `dist-sites/` and `.cache/` |
 | `peapress theme list\|install\|use\|new` | Manage themes |
 | `peapress mcp` | Start the MCP stdio content server |
 | `peapress --version` / `peapress --help` | Version / grouped help |

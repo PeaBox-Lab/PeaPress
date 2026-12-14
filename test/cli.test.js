@@ -52,6 +52,38 @@ test('--site flag targets another directory', (t) => {
   assert.ok(fs.existsSync(path.join(dir, 'dist', 'index.html')));
 });
 
+test('search queries the built index (human and --json)', (t) => {
+  const dir = tempDir();
+  t.after(() => cleanup(dir));
+  writeFile(dir, 'src/index.md', '---\ntitle: Home\nslug: /\n---\n\n# Welcome aboard\n');
+  const { code: buildCode } = run(['build', dir], dir);
+  assert.equal(buildCode, 0);
+
+  const human = run(['search', 'welcome', dir], dir);
+  assert.equal(human.code, 0, human.out);
+  assert.match(human.out, /Welcome aboard|Home/);
+
+  const json = run(['search', 'welcome', '--json', dir], dir);
+  const parsed = JSON.parse(json.out);
+  assert.equal(parsed.command, 'search');
+  assert.ok(parsed.results.length >= 1);
+});
+
+test('clean removes dist, dist-sites and .cache', (t) => {
+  const dir = tempDir();
+  t.after(() => cleanup(dir));
+  writeFile(dir, 'src/index.md', '---\ntitle: Home\nslug: /\n---\n\n# Home\n');
+  run(['build', dir], dir);
+  const fs = require('fs');
+  fs.mkdirSync(path.join(dir, '.cache'), { recursive: true });
+  assert.ok(fs.existsSync(path.join(dir, 'dist/index.html')));
+
+  const { code, out } = run(['clean', dir], dir);
+  assert.equal(code, 0, out);
+  assert.ok(!fs.existsSync(path.join(dir, 'dist')));
+  assert.ok(!fs.existsSync(path.join(dir, '.cache')));
+});
+
 test('check runs validate+audit+doctor and reports ok', (t) => {
   const dir = tempDir();
   t.after(() => cleanup(dir));
