@@ -552,7 +552,8 @@ first (see the TODO comment in the file):
 - **Pages** — create/edit pages anywhere under `src/`.
 - **Site Settings** — edits `src/_data/site.json`: SEO fields (title,
   tagline, base URL incl. sub-path, languages), header navigation links
-  (`nav` — empty means automatic page-based menu), theme toggle,
+  (`nav` — empty means automatic page-based menu; items may include
+  `children` for dropdown menus), theme toggle,
   comments provider/repo (utterances; moderation happens on GitHub
   Issues) and analytics scripts.
 

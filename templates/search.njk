@@ -11,6 +11,14 @@
   </form>
   <p id="pea-search-status" class="card-meta" aria-live="polite">Loading search index…</p>
   <ul id="pea-search-results" class="post-list"></ul>
+  {% if collections.posts and collections.posts.length %}
+  <section class="popular" aria-label="Most popular content">
+    <h2>Most popular right now</h2>
+    <ul class="post-list">
+      {% for post in collections.posts %}{% if loop.index0 < 5 %}<li><a href="{{ site.basePath }}{{ post.url }}">{{ post.title }}</a>{% if post.date %} <time datetime="{{ post.date }}">{{ post.date }}</time>{% endif %}{% if post.excerpt %}<p class="search-snippet">{{ post.excerpt }}</p>{% endif %}</li>{% endif %}{% endfor %}
+    </ul>
+  </section>
+  {% endif %}
   <noscript>
     <p class="card-meta">Search needs JavaScript. Browse everything instead:</p>
     <ul class="post-list">

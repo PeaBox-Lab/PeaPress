@@ -12,11 +12,18 @@
   </div>
 </section>
 {% else %}
-<header class="page-header">
-  <span class="eyebrow">{{ site.tagline or 'Welcome' }}</span>
-  <h1>{{ page.title or site.title }}</h1>
-  {% if page.description %}<p class="post-lede">{{ page.description }}</p>{% endif %}
-</header>
+<section class="hero-page{% if not page.heroInclude %} no-media{% endif %}">
+  <div class="hero-page-text">
+    <span class="eyebrow">{{ site.tagline or 'Welcome' }}</span>
+    <h1>{{ page.title or site.title }}</h1>
+    {% if page.description %}<p class="post-lede">{{ page.description }}</p>{% endif %}
+  </div>
+  {% if page.heroInclude %}
+  <figure class="hero-page-media" aria-label="{{ page.heroAlt or page.title }}">
+    {% include page.heroInclude %}
+  </figure>
+  {% endif %}
+</section>
 {% endif %}
 
 <div class="prose">{{ content | safe }}</div>

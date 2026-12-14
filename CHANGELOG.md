@@ -4,6 +4,15 @@ All notable changes to PeaPress are documented here. Versions follow
 [major.minor.patch](https://semver.org): minor = new capability,
 patch = fixes.
 
+## 3.10.0 — Dropdown nav, hero bands, popular search
+
+- `site.nav` items may carry `children`, rendered as an accessible
+  dropdown menu (hover + focus-within) in the starter header.
+- Inner pages get a hero band (gradient panel, title, lede and a
+  page-specific illustration via `heroInclude`) instead of a bare
+  header + centred image.
+- Search page gains a server-rendered "Most popular right now" section.
+
 ## 3.9.0 — API: build reports; Midnight footer light-mode fix
 
 - `peapress.getBuildReport(siteDir)` reads `dist/.peapress-report.json`

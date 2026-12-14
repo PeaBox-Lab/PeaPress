@@ -209,6 +209,29 @@ test('parallel rendering still produces every page once, in order', async (t) =>
   for (let i = 0; i < 12; i++) assert.ok(fs.existsSync(path.join(dir, 'dist', 'blog', `post-${i}`, 'index.html')));
 });
 
+test('site.nav children render as a dropdown menu', async (t) => {
+  const dir = tempDir();
+  t.after(() => cleanup(dir));
+  writeFile(dir, 'src/_data/site.json', JSON.stringify({
+    site: {
+      title: 'NavSite',
+      baseUrl: 'https://example.com/sub',
+      nav: [
+        { label: 'Home', url: '/' },
+        { label: 'Extend', url: '/developers/', children: [{ label: 'Themes', url: '/themes/' }, { label: 'Islands', url: '/islands/' }] },
+      ],
+    },
+  }));
+  writeFile(dir, 'src/index.md', '---\ntitle: Home\nslug: /\n---\n\n# Home\n');
+
+  await build({ siteDir: dir });
+  const html = read(dir, 'dist/index.html');
+  assert.match(html, /class="nav-dropdown"/);
+  assert.match(html, /class="dropdown-menu"/);
+  assert.match(html, /href="\/sub\/themes\/"/);
+  assert.match(html, /href="\/sub\/islands\/"/);
+});
+
 test('incremental build removes output for a newly drafted page', async (t) => {
   const dir = tempDir();
   t.after(() => cleanup(dir));

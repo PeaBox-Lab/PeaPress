@@ -36,7 +36,14 @@
       </a>
       <nav class="site-nav" aria-label="Main navigation">
         {% if site.nav and site.nav.length %}
-          {% for item in site.nav %}<a href="{{ site.basePath }}{{ item.url }}"{% if page.url == item.url %} aria-current="page"{% endif %}>{{ item.label }}</a>{% endfor %}
+          {% for item in site.nav %}{% if item.children and item.children.length %}
+          <span class="nav-dropdown">
+            <a href="{{ site.basePath }}{{ item.url }}"{% if page.url == item.url %} aria-current="page"{% endif %} aria-haspopup="true">{{ item.label }}</a>
+            <span class="dropdown-menu">
+              {% for child in item.children %}<a href="{{ site.basePath }}{{ child.url }}"{% if page.url == child.url %} aria-current="page"{% endif %}>{{ child.label }}</a>{% endfor %}
+            </span>
+          </span>
+          {% else %}<a href="{{ site.basePath }}{{ item.url }}"{% if page.url == item.url %} aria-current="page"{% endif %}>{{ item.label }}</a>{% endif %}{% endfor %}
         {% else %}
           <a href="{{ site.basePath }}/"{% if page.url == '/' %} aria-current="page"{% endif %}>Home</a>
           {% for p in collections.pages %}{% if p.url != '/' and p.url != '/search/' and p.url != '/blog/' %}<a href="{{ site.basePath }}{{ p.url }}"{% if page.url == p.url %} aria-current="page"{% endif %}>{{ p.title }}</a>{% endif %}{% endfor %}

@@ -118,6 +118,27 @@ p { margin: 0 0 1.1em; }
 .lang-switch { display: inline-flex; gap: .35rem; margin-left: .4rem; }
 .lang-switch a { padding: .3rem .6rem; border: 1px solid var(--border); border-radius: 999px; font-size: .8rem; font-weight: 700; }
 .lang-switch a[aria-current="true"] { color: var(--text); background: var(--surface-2); }
+
+/* Dropdown navigation (site.nav children) */
+.nav-dropdown { position: relative; display: inline-flex; }
+.nav-dropdown > a::after { content: "\25BE"; margin-left: .35rem; font-size: .78em; }
+.dropdown-menu { position: absolute; top: calc(100% + .45rem); left: 0; min-width: 200px; display: grid; gap: .15rem; padding: .5rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow); opacity: 0; visibility: hidden; transform: translateY(4px); transition: opacity .18s ease, transform .18s ease, visibility .18s; z-index: 60; }
+.nav-dropdown:hover .dropdown-menu, .nav-dropdown:focus-within .dropdown-menu { opacity: 1; visibility: visible; transform: none; }
+.dropdown-menu a { padding: .5rem .7rem; border-radius: 8px; white-space: nowrap; }
+.dropdown-menu a:hover { background: var(--surface-2); }
+
+/* Hero band for inner pages */
+.hero-page { display: grid; grid-template-columns: 1.1fr .9fr; gap: 2rem; align-items: center; padding: clamp(1.75rem, 4vw, 3rem); border: 1px solid var(--border); border-radius: calc(var(--radius) + 8px); background: linear-gradient(135deg, var(--hero-from), var(--hero-to)); margin-bottom: 2.5rem; }
+.hero-page.no-media { grid-template-columns: 1fr; text-align: center; }
+.hero-page.no-media .post-lede { margin-inline: auto; }
+.hero-page h1 { margin-bottom: .6rem; }
+.hero-page-media { margin: 0; }
+.hero-page-media svg, .hero-page-media img { width: 100%; height: auto; }
+@media (max-width: 860px) {
+  .hero-page { grid-template-columns: 1fr; text-align: center; }
+  .hero-page .post-lede { margin-inline: auto; }
+  .hero-page-media { order: -1; max-width: 430px; margin-inline: auto; }
+}
 .header-cta { margin-left: .25rem; }
 
 /* Buttons */
