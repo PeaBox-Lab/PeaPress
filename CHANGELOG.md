@@ -4,6 +4,16 @@ All notable changes to PeaPress are documented here. Versions follow
 [major.minor.patch](https://semver.org): minor = new capability,
 patch = fixes.
 
+## 3.4.0 — Web component library
+
+- Six new core components in `static/components/`: `pea-accordion`
+  (native-details FAQ), `pea-tabs` (ARIA tabs), `pea-dialog` (native
+  modal), `pea-slider` (autoplay hero/content slider), `pea-copy`
+  (clipboard button for snippets) and `pea-toc` (generated table of
+  contents). All progressively enhanced, no framework.
+- `pea-theme-toggle` is now icon-only (sun/moon) with an accessible label.
+- Demo `src/islands.md` showcases every component live.
+
 ## 3.3.1 — Showcase, packaging & Lighthouse fixes
 
 - Theme bundle showcase: per-theme builds/screenshots for all seven

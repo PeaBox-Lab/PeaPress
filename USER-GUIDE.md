@@ -471,10 +471,21 @@ components — no framework:
 ```
 
 Ship component files from `static/components/` (copied to `dist/`, fingerprinted
-when referenced). The starter ships two: `pea-counter` and `pea-theme-toggle`
-(header light/dark switch; enable with `"themeToggle": true` in
-`src/_data/site.json`). Style encapsulated components with shadow DOM so
-theme CSS never leaks in or out.
+when referenced). The starter ships a small library:
+
+- `pea-counter` — like/step counter island (shadow DOM).
+- `pea-theme-toggle` — icon-only light/dark switch (enable with
+  `"themeToggle": true` in `src/_data/site.json`).
+- `pea-accordion` — FAQ accordion on native `<details>`, optional `single`.
+- `pea-tabs` — ARIA tab interface (click + arrow keys).
+- `pea-dialog` — modal on the native `<dialog>` element.
+- `pea-slider` — hero/content slider (autoplay, arrows, dots, keyboard).
+- `pea-copy` — copy-to-clipboard button for code snippets.
+- `pea-toc` — table of contents generated from the page's headings.
+
+Style encapsulated components with shadow DOM so theme CSS never leaks in
+or out; light-DOM components (accordion, tabs, slider) inject scoped
+styles and inherit your theme colors.
 
 ### Scheduled publishing & related posts
 
