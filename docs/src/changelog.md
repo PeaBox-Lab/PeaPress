@@ -10,6 +10,21 @@ All notable changes to PeaPress are documented here. Versions follow
 [major.minor.patch](https://semver.org): minor = new capability,
 patch = fixes.
 
+## 3.3.1 — Showcase, packaging & Lighthouse fixes
+
+- Theme bundle showcase: per-theme builds/screenshots for all seven
+  bundled themes and a `/themes/` gallery page; `init` ships web
+  components and skips the demo-only showcase page.
+- npm packaging: MIT `LICENSE`, `files` whitelist (71 KB tarball),
+  end-to-end `npx peapress@file:` init + build verified.
+- Lighthouse-driven fixes: accessible-name matching on card links,
+  underlined prose links, inline SVG favicon. Local scores:
+  performance 100, accessibility 100, best-practices 96, SEO 100.
+- Reproducible QA: `tools/screenshots.js` (demo/docs/themes) and a
+  manual-dispatch Lighthouse workflow with category budgets.
+- Docs site (built by PeaPress) synced, with Changelog page and
+  `npm run docs` / `docs:check` scripts.
+
 ## 3.3.0 — Ecosystem & DX
 
 - `peapress plugin new/list` scaffolds and inventories local plugins.
