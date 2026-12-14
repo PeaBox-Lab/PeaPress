@@ -32,6 +32,7 @@
     <div class="container header-inner">
       <a href="{{ site.basePath }}/" class="brand" aria-label="{{ site.title }}">
         <span class="wordmark">{{ site.title }}</span>
+        {% if site.byline %}<span class="brand-byline">{{ site.byline }}</span>{% endif %}
       </a>
       <nav class="site-nav" aria-label="Main navigation">
         {% if site.nav and site.nav.length %}

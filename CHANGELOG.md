@@ -4,6 +4,11 @@ All notable changes to PeaPress are documented here. Versions follow
 [major.minor.patch](https://semver.org): minor = new capability,
 patch = fixes.
 
+## 3.11.0 — Brand byline
+
+- Optional `site.byline` renders small uppercase text under the
+  header wordmark (e.g. "by PeaBox"), for publisher branding.
+
 ## 3.10.1 — Wordmark logo
 
 - Starter brand is now a text wordmark (bold site title + accent dot)
