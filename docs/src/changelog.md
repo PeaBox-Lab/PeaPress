@@ -10,6 +10,14 @@ All notable changes to PeaPress are documented here. Versions follow
 [major.minor.patch](https://semver.org): minor = new capability,
 patch = fixes.
 
+## 3.9.0 — API: build reports; Midnight footer light-mode fix
+
+- `peapress.getBuildReport(siteDir)` reads `dist/.peapress-report.json`
+  (null when no build exists) for dashboards/CI consumption.
+- Midnight theme footer now uses `var(--surface)` instead of a hard-coded
+  dark background, so footer text stays contrast-correct when the user
+  toggles to light mode.
+
 ## 3.8.0 — Parallel builds & external link audit
 
 - Pages and tag pages render through a bounded 4-way concurrency pool

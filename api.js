@@ -87,6 +87,13 @@ module.exports = {
     toRedirectLines: redirectsModule.toRedirectLines,
   },
 
+  /** Read dist/.peapress-report.json (env, budgets, sizes) or null when absent. */
+  getBuildReport(siteDir) {
+    const fs = require('fs');
+    const path = require('path');
+    try { return JSON.parse(fs.readFileSync(path.join(siteDir, 'dist', '.peapress-report.json'), 'utf8')); } catch { return null; }
+  },
+
   /** Search a built site's index. Returns [] when dist/search.json is missing. */
   searchSite: searchModule.searchSite,
   searchEntries: searchModule.searchEntries,

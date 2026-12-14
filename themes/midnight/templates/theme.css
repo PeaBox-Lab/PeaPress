@@ -17,4 +17,4 @@
 }
 .theme-midnight .hero::after { background: radial-gradient(circle, rgba(96,165,250,.3), transparent 70%); }
 .theme-midnight .brand-mark { background: linear-gradient(135deg, #2563eb, #7c3aed); color: #fff; }
-.theme-midnight .site-footer { background: #0b1120; }
+.theme-midnight .site-footer { background: var(--surface); }
