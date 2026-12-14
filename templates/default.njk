@@ -34,7 +34,7 @@
         <span class="card-meta">{% if post.date %}<time datetime="{{ post.date }}">{{ post.date }}</time>{% else %}Article{% endif %}</span>
         <h3><a href="{{ site.basePath }}{{ post.url }}">{{ post.title }}</a></h3>
         {% if post.excerpt %}<p>{{ post.excerpt }}</p>{% endif %}
-        <a href="{{ site.basePath }}{{ post.url }}" aria-label="Read {{ post.title }}">Read more &rarr;</a>
+        <a href="{{ site.basePath }}{{ post.url }}">Read: {{ post.title }} &rarr;</a>
       </article>
       {% endif %}
     {% endfor %}

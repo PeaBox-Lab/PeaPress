@@ -196,6 +196,8 @@ p { margin: 0 0 1.1em; }
 
 /* Prose */
 .prose { max-width: 76ch; }
+.prose a { text-decoration: underline; text-underline-offset: 2px; }
+.prose a:hover { text-decoration-thickness: 2px; }
 .prose > :first-child { margin-top: 0; }
 .prose h2 { margin-top: 2em; }
 .prose h3 { margin-top: 1.5em; }

@@ -19,6 +19,8 @@ test('scaffolds a starter project with templates, config and readme', (t) => {
   assert.ok(fs.existsSync(path.join(result.dir, 'src', 'index.md')));
   assert.ok(fs.existsSync(path.join(result.dir, 'src', '_data', 'site.json')));
   assert.match(read(result.dir, 'config.yaml'), /theme: midnight/);
+  assert.ok(fs.existsSync(path.join(result.dir, 'static', 'components', 'pea-counter.js')));
+  assert.ok(!fs.existsSync(path.join(result.dir, 'src', 'themes.md')), 'demo-only showcase page is not scaffolded');
   assert.match(read(result.dir, 'README.md'), /peapress publish/);
 });
 

@@ -9,6 +9,19 @@
   "bin": {
     "peapress": "peapress.js"
   },
+  "files": [
+    "peapress.js",
+    "lib/",
+    "templates/",
+    "themes/",
+    "static/",
+    "!static/theme-previews/",
+    "src/",
+    "start.bat",
+    "start.sh",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
   "scripts": {
     "start": "node peapress.js start",
     "serve": "node peapress.js start",
