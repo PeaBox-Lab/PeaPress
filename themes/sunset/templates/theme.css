@@ -1,0 +1,42 @@
+@import url('/theme-base.css');
+
+:root {
+  --bg: #fff7ed;
+  --surface: #ffffff;
+  --surface-2: #ffedd5;
+  --text: #431407;
+  --muted: #8a5a3b;
+  --border: #fed7aa;
+  --accent: #ea580c;
+  --accent-strong: #c2410c;
+  --on-accent: #ffffff;
+  --accent-soft: #ffedd5;
+  --code-bg: #431407;
+  --hero-from: #ffedd5;
+  --hero-to: #ffe4e6;
+  --shadow: 0 14px 36px rgba(194, 65, 12, .14);
+  --radius: 20px;
+  --radius-sm: 12px;
+  --heading-font: "Avenir Next", ui-sans-serif, system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #1c0f0a;
+    --surface: #2a1710;
+    --surface-2: #3a2115;
+    --text: #ffedd5;
+    --muted: #d8a583;
+    --border: #4a2c1c;
+    --accent: #fb923c;
+    --accent-strong: #fdba74;
+    --on-accent: #431407;
+    --accent-soft: #3a2115;
+    --code-bg: #120806;
+    --hero-from: #3a1c0d;
+    --hero-to: #33182e;
+    --shadow: 0 14px 36px rgba(0, 0, 0, .4);
+  }
+}
+.theme-sunset .hero::after { background: radial-gradient(circle, rgba(251,146,60,.4), transparent 70%); }
+.theme-sunset .brand-mark { background: linear-gradient(135deg, #f97316, #e11d48); }

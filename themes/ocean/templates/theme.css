@@ -1,0 +1,41 @@
+@import url('/theme-base.css');
+
+:root {
+  --bg: #f0f9ff;
+  --surface: #ffffff;
+  --surface-2: #e0f2fe;
+  --text: #0c2b3e;
+  --muted: #4a6b7c;
+  --border: #bae6fd;
+  --accent: #0284c7;
+  --accent-strong: #0369a1;
+  --on-accent: #ffffff;
+  --accent-soft: #e0f2fe;
+  --code-bg: #082f49;
+  --hero-from: #e0f2fe;
+  --hero-to: #ccfbf1;
+  --shadow: 0 12px 32px rgba(2, 132, 199, .12);
+  --radius: 12px;
+  --radius-sm: 8px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #06202f;
+    --surface: #0a2e42;
+    --surface-2: #0f3d57;
+    --text: #e0f2fe;
+    --muted: #8fb8cc;
+    --border: #16405a;
+    --accent: #38bdf8;
+    --accent-strong: #7dd3fc;
+    --on-accent: #082f49;
+    --accent-soft: #0f3d57;
+    --code-bg: #041824;
+    --hero-from: #0b354d;
+    --hero-to: #083344;
+    --shadow: 0 12px 32px rgba(0, 0, 0, .4);
+  }
+}
+.theme-ocean .brand-mark { background: linear-gradient(135deg, #0ea5e9, #14b8a6); }
+.theme-ocean .hero::after { background: radial-gradient(circle, rgba(56,189,248,.35), transparent 70%); }

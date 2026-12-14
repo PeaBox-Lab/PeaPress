@@ -23,6 +23,11 @@ Then preview with `start.bat` (Windows) or `./start.sh` (Linux/macOS).
 | Editorial | `editorial` | Magazine typography, serif headlines, warm orange |
 | Docs | `docs` | Sticky sidebar documentation layout, blue accents |
 | Portfolio | `portfolio` | Bold gradient hero and project-style cards |
+| Sunset | `sunset` | Warm amber gradients, rounded corners, friendly consumer feel |
+| Ocean | `ocean` | Clean coastal blues, crisp edges — corporate/SaaS |
+| Forest | `forest` | Earthy greens, serif headlines — wellness and eco brands |
+| Paper | `paper` | Warm paper tones, ink text, serif — reading-first blogs |
+| Graphite | `graphite` | Neutral dark slate, silver accents — understated corporate |
 
 ## Commands
 
@@ -62,8 +67,8 @@ For a custom layout, add a template such as `themes/<name>/templates/default.njk
 ## Create your own
 
 ```bash
-node peapress.js theme new sunset
-node peapress.js theme use sunset
+node peapress.js theme new ember
+node peapress.js theme use ember
 ```
 
-Edit `themes/sunset/templates/theme.css` and add any `.njk` overrides. The generated `theme.json` controls the label shown in `theme list`.
+Edit `themes/ember/templates/theme.css` and add any `.njk` overrides. The generated `theme.json` controls the label shown in `theme list`.

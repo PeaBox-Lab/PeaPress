@@ -112,6 +112,11 @@ node peapress.js build                          # apply it
 | Editorial | `editorial` | Magazines and writing |
 | Docs | `docs` | Documentation with a sidebar |
 | Portfolio | `portfolio` | Personal sites and showcases |
+| Sunset | `sunset` | Warm amber, friendly landing pages |
+| Ocean | `ocean` | Coastal blues, corporate/SaaS |
+| Forest | `forest` | Earthy greens, serif headlines |
+| Paper | `paper` | Warm paper tones, reading-first blogs |
+| Graphite | `graphite` | Dark slate, understated corporate |
 
 Switch anytime with `node peapress.js theme use <name>`, or create your own with
 `node peapress.js theme new <name>`. Themes inherit the Starter templates; you

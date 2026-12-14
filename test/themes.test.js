@@ -2,7 +2,7 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('fs');
 const path = require('path');
-const { listThemes, installTheme, setTheme, getActiveTheme, validateThemeMeta, safeThemeName } = require('../lib/themes');
+const { listThemes, installTheme, setTheme, getActiveTheme, validateThemeMeta, safeThemeName, checkTheme } = require('../lib/themes');
 const { tempDir, cleanup } = require('./helpers');
 
 test('validates theme manifests', () => {
@@ -28,7 +28,10 @@ test('lists the starter and bundled themes', () => {
     const starter = themes.find((t) => t.name === 'default');
     assert.ok(starter);
     assert.equal(starter.builtIn, true);
-    assert.ok(themes.some((t) => t.name === 'midnight'));
+    for (const name of ['midnight', 'sunset', 'ocean', 'forest', 'paper', 'graphite']) {
+      assert.ok(themes.some((t) => t.name === name), `missing bundled theme ${name}`);
+      assert.equal(checkTheme(dir, name).ok, true, `theme ${name} should validate`);
+    }
   } finally {
     cleanup(dir);
   }

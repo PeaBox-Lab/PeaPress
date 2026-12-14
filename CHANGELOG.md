@@ -4,6 +4,13 @@ All notable changes to PeaPress are documented here. Versions follow
 [major.minor.patch](https://semver.org): minor = new capability,
 patch = fixes.
 
+## 3.5.0 — Five new themes
+
+- Sunset, Ocean, Forest, Paper and Graphite join the bundled catalog
+  (12 themes total), each with light + dark token sets.
+- Screenshots and preview images for the new themes; showcase pages
+  in the demo site updated.
+
 ## 3.4.0 — Web component library
 
 - Six new core components in `static/components/`: `pea-accordion`

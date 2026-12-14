@@ -1,0 +1,43 @@
+@import url('/theme-base.css');
+
+:root {
+  color-scheme: dark;
+  --bg: #0f1115;
+  --surface: #171b21;
+  --surface-2: #1e242e;
+  --text: #e6e9ee;
+  --muted: #9aa3ae;
+  --border: #2a3038;
+  --accent: #cbd5e1;
+  --accent-strong: #f1f5f9;
+  --on-accent: #111318;
+  --accent-soft: #232a33;
+  --code-bg: #0a0c0f;
+  --hero-from: #171b21;
+  --hero-to: #1c222b;
+  --shadow: 0 14px 36px rgba(0, 0, 0, .4);
+  --radius: 10px;
+  --radius-sm: 8px;
+}
+@media (prefers-color-scheme: light) {
+  :root {
+    color-scheme: light;
+    --bg: #f8fafc;
+    --surface: #ffffff;
+    --surface-2: #eef2f6;
+    --text: #111827;
+    --muted: #5b6472;
+    --border: #dbe2ea;
+    --accent: #1f2937;
+    --accent-strong: #000000;
+    --on-accent: #ffffff;
+    --accent-soft: #eef2f6;
+    --code-bg: #111827;
+    --hero-from: #eef2f6;
+    --hero-to: #ffffff;
+    --shadow: 0 12px 32px rgba(15, 23, 42, .08);
+  }
+}
+.theme-graphite .hero::after { display: none; }
+.theme-graphite .brand-mark { background: linear-gradient(135deg, #475569, #0f172a); color: #f1f5f9; }
+.theme-graphite .eyebrow { letter-spacing: .14em; }

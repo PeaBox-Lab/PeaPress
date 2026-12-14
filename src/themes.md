@@ -60,6 +60,41 @@ showcases.
 
 ![Portfolio theme preview — bold gradient homepage](/theme-previews/portfolio.jpg)
 
+## Sunset (`sunset`)
+
+Warm amber gradients and rounded corners — friendly landing pages
+and consumer brands.
+
+![Sunset theme preview — warm amber homepage](/theme-previews/sunset.jpg)
+
+## Ocean (`ocean`)
+
+Clean coastal blues with crisp edges — corporate sites, SaaS and
+documentation.
+
+![Ocean theme preview — coastal blue homepage](/theme-previews/ocean.jpg)
+
+## Forest (`forest`)
+
+Earthy greens with serif headlines — wellness, eco brands and
+thoughtful blogs.
+
+![Forest theme preview — green serif homepage](/theme-previews/forest.jpg)
+
+## Paper (`paper`)
+
+Warm paper tones, ink text and serif headlines — reading-first blogs
+and essays.
+
+![Paper theme preview — warm paper homepage](/theme-previews/paper.jpg)
+
+## Graphite (`graphite`)
+
+Neutral dark slate with silver accents — understated corporate and
+developer brands.
+
+![Graphite theme preview — slate corporate homepage](/theme-previews/graphite.jpg)
+
 ## Make your own
 
 ```bash

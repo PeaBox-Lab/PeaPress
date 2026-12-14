@@ -1,0 +1,44 @@
+@import url('/theme-base.css');
+
+:root {
+  --bg: #faf6ee;
+  --surface: #fffdf7;
+  --surface-2: #f3ecdd;
+  --text: #292524;
+  --muted: #78716c;
+  --border: #e7e0d2;
+  --accent: #92400e;
+  --accent-strong: #78350f;
+  --on-accent: #ffffff;
+  --accent-soft: #f5efe2;
+  --code-bg: #292524;
+  --hero-from: #f5efe2;
+  --hero-to: #fdf6e3;
+  --shadow: 0 10px 28px rgba(120, 80, 20, .10);
+  --radius: 8px;
+  --radius-sm: 6px;
+  --max-width: 920px;
+  --heading-font: Georgia, "Iowan Old Style", "Times New Roman", serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #171310;
+    --surface: #211c17;
+    --surface-2: #2b241d;
+    --text: #ede6da;
+    --muted: #a89e8d;
+    --border: #3b332a;
+    --accent: #d97706;
+    --accent-strong: #f59e0b;
+    --on-accent: #291503;
+    --accent-soft: #2b241d;
+    --code-bg: #0d0a08;
+    --hero-from: #241c14;
+    --hero-to: #1d1712;
+    --shadow: 0 10px 28px rgba(0, 0, 0, .45);
+  }
+}
+.theme-paper .hero { border-width: 2px; }
+.theme-paper .hero::after { display: none; }
+.theme-paper .brand-mark { background: #292524; }

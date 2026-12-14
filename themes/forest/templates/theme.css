@@ -1,0 +1,41 @@
+@import url('/theme-base.css');
+
+:root {
+  --bg: #f4f7f0;
+  --surface: #ffffff;
+  --surface-2: #e9f0e0;
+  --text: #1a2e1a;
+  --muted: #5b7052;
+  --border: #d9e6cf;
+  --accent: #3e7a34;
+  --accent-strong: #2f5f27;
+  --on-accent: #ffffff;
+  --accent-soft: #e9f0e0;
+  --code-bg: #14240f;
+  --hero-from: #e9f0e0;
+  --hero-to: #f7f3e3;
+  --shadow: 0 12px 32px rgba(62, 122, 52, .12);
+  --radius: 14px;
+  --heading-font: Georgia, "Iowan Old Style", "Times New Roman", serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #0d1710;
+    --surface: #16241a;
+    --surface-2: #1e3124;
+    --text: #e5f0e0;
+    --muted: #9db894;
+    --border: #2a4232;
+    --accent: #86c06c;
+    --accent-strong: #a8d68f;
+    --on-accent: #12260d;
+    --accent-soft: #1e3124;
+    --code-bg: #081008;
+    --hero-from: #1a2c1e;
+    --hero-to: #232016;
+    --shadow: 0 12px 32px rgba(0, 0, 0, .4);
+  }
+}
+.theme-forest .hero::after { display: none; }
+.theme-forest .brand-mark { background: linear-gradient(135deg, #4d7c0f, #166534); }

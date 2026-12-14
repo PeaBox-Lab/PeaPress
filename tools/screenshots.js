@@ -105,7 +105,7 @@ async function themes() {
   const { build } = require('../lib/builder');
   let sharp = null;
   try { sharp = require('sharp'); } catch { /* previews stay PNGs without sharp */ }
-  const THEMES = ['default', 'clean', 'aurora', 'midnight', 'editorial', 'docs', 'portfolio'];
+  const THEMES = ['default', 'clean', 'aurora', 'midnight', 'editorial', 'docs', 'portfolio', 'sunset', 'ocean', 'forest', 'paper', 'graphite'];
   const shotsDir = path.join(ROOT, 'screenshots', 'themes');
   const previewsDir = path.join(ROOT, 'static', 'theme-previews');
   fs.mkdirSync(shotsDir, { recursive: true });
