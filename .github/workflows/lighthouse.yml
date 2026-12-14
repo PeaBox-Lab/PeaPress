@@ -1,0 +1,36 @@
+name: Lighthouse (manual)
+
+# Manual-only quality gate: run from the Actions tab when you want a full
+# Lighthouse report. Day-to-day CI uses the build-budget gate in ci.yml.
+on:
+  workflow_dispatch:
+
+jobs:
+  lighthouse:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci || npm install
+      - run: node peapress.js build
+      - name: Serve dist/
+        run: |
+          nohup node peapress.js deploy serve --port 18080 >serve.log 2>&1 &
+          for i in $(seq 1 30); do curl -sf http://localhost:18080/ && break || sleep 1; done
+      - name: Run Lighthouse
+        run: |
+          npx --yes lighthouse@latest http://localhost:18080/ \
+            --chrome-flags="--headless=new --no-sandbox" \
+            --only-categories=performance,accessibility,best-practices,seo \
+            --output=json --output-path=lighthouse.json
+      - name: Assert category budgets
+        run: |
+          node -e "const r=require('./lighthouse.json'); const c=r.categories; const need={performance:0.85,accessibility:0.9,'best-practices':0.9,seo:0.9}; let fail=false; for(const [k,min] of Object.entries(need)){const s=Math.round((c[k]?.score||0)*100); console.log(k, s, '>=', min*100); if(s<min*100) fail=true;} process.exit(fail?1:0);"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lighthouse-report
+          path: lighthouse.json
