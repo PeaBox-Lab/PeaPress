@@ -24,6 +24,17 @@ test('fingerprints CSS/JS references and writes an assets manifest', async (t) =
   assert.ok(fs.existsSync(path.join(dir, 'dist/.peapress-report.json')));
 });
 
+test('root-absolute asset references get the deployment base path', async (t) => {
+  const dir = tempDir();
+  t.after(() => cleanup(dir));
+  writeFile(dir, 'config.yaml', 'site:\n  baseUrl: https://example.com/sub\n');
+  writeFile(dir, 'static/pic.jpg', Buffer.from([0xff, 0xd8, 0xff, 0xd9]));
+  writeFile(dir, 'src/index.md', '---\ntitle: Home\nslug: /\n---\n\n# Home\n\n![Pic](/pic.jpg)\n');
+
+  await build({ siteDir: dir });
+  assert.match(read(dir, 'dist/index.html'), /src="\/sub\/pic\.jpg"/);
+});
+
 test('assets.fingerprint: false keeps plain references', async (t) => {
   const dir = tempDir();
   t.after(() => cleanup(dir));
