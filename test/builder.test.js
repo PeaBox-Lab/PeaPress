@@ -145,6 +145,19 @@ test('--no-images keeps plain img tags and skips the image pipeline', async (t) 
   assert.ok(!fs.existsSync(path.join(dir, 'dist', 'assets', 'img')));
 });
 
+test('configOverride can switch the active theme per build', async (t) => {
+  const dir = tempDir();
+  t.after(() => cleanup(dir));
+  writeFile(dir, 'config.yaml', 'theme: midnight\n');
+  writeFile(dir, 'src/index.md', '---\ntitle: Home\nslug: /\n---\n\n# Home\n');
+
+  await build({ siteDir: dir, outputDir: path.join(dir, 'out-midnight'), configOverride: { theme: 'midnight' } });
+  assert.match(read(dir, 'out-midnight/index.html'), /class="theme-midnight"/);
+
+  await build({ siteDir: dir, outputDir: path.join(dir, 'out-clean'), configOverride: { theme: 'clean' } });
+  assert.match(read(dir, 'out-clean/index.html'), /class="theme-clean"/);
+});
+
 test('incremental build removes output for a newly drafted page', async (t) => {
   const dir = tempDir();
   t.after(() => cleanup(dir));
