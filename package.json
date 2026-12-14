@@ -1,6 +1,6 @@
 {
   "name": "peapress",
-  "version": "3.10.0",
+  "version": "3.10.1",
   "description": "A modern, AI/MCP-ready flat-file static site generator with themes, plugins, multi-site, and fast CLI DX",
   "engines": {
     "node": ">=18"

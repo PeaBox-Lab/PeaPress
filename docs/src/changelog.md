@@ -10,6 +10,11 @@ All notable changes to PeaPress are documented here. Versions follow
 [major.minor.patch](https://semver.org): minor = new capability,
 patch = fixes.
 
+## 3.10.1 — Wordmark logo
+
+- Starter brand is now a text wordmark (bold site title + accent dot)
+  instead of a letter tile; favicon is an abstract gradient pea-dot.
+
 ## 3.10.0 — Dropdown nav, hero bands, popular search
 
 - `site.nav` items may carry `children`, rendered as an accessible

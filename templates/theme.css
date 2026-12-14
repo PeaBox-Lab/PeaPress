@@ -104,6 +104,8 @@ p { margin: 0 0 1.1em; }
 .header-inner { min-height: 68px; display: flex; align-items: center; gap: 1.25rem; flex-wrap: wrap; }
 .brand { display: inline-flex; align-items: center; gap: .65rem; font-weight: 750; font-size: 1.05rem; color: var(--text); letter-spacing: -.01em; }
 .brand:hover { color: var(--accent); }
+.wordmark { font-weight: 800; font-size: 1.15rem; letter-spacing: -.025em; line-height: 1; }
+.wordmark::after { content: "."; color: var(--accent); }
 .brand-mark {
   display: grid; place-items: center;
   width: 34px; height: 34px;
