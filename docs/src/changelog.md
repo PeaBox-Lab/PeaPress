@@ -10,6 +10,15 @@ All notable changes to PeaPress are documented here. Versions follow
 [major.minor.patch](https://semver.org): minor = new capability,
 patch = fixes.
 
+## 3.8.0 — Parallel builds & external link audit
+
+- Pages and tag pages render through a bounded 4-way concurrency pool
+  (image work overlaps instead of serializing); result order preserved.
+- `peapress audit --external` optionally fetches external URLs and
+  warns on HTTP failures/unreachable hosts (also exported as
+  `checkExternalLinks` in the API).
+- Audit reports now include the collected external links list.
+
 ## 3.7.0 — CLI ergonomics & plugin loading
 
 - `peapress search <query>` queries the built search index from the

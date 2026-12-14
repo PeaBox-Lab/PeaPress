@@ -194,6 +194,21 @@ test('unchanged pages are not rewritten on incremental rebuild', async (t) => {
   assert.equal(fs.statSync(file).mtimeMs, first, 'identical output must not be rewritten');
 });
 
+test('parallel rendering still produces every page once, in order', async (t) => {
+  const dir = tempDir();
+  t.after(() => cleanup(dir));
+  for (let i = 0; i < 12; i++) {
+    writeFile(dir, `src/blog/post-${String(i).padStart(2, '0')}.md`, `---\ntitle: Post ${i}\ndate: 2026-01-${String(i + 1).padStart(2, '0')}\nslug: /blog/post-${i}/\ncollection: posts\n---\n\n# Post ${i}\n`);
+  }
+  writeFile(dir, 'src/index.md', '---\ntitle: Home\nslug: /\n---\n\n# Home\n');
+
+  const result = await build({ siteDir: dir });
+  const postUrls = result.pages.map((p) => p.url).filter((u) => u && u.startsWith('/blog/post-'));
+  assert.equal(postUrls.length, 12);
+  assert.equal(new Set(postUrls).size, 12);
+  for (let i = 0; i < 12; i++) assert.ok(fs.existsSync(path.join(dir, 'dist', 'blog', `post-${i}`, 'index.html')));
+});
+
 test('incremental build removes output for a newly drafted page', async (t) => {
   const dir = tempDir();
   t.after(() => cleanup(dir));

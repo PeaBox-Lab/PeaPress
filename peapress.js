@@ -29,7 +29,7 @@ Build & ship
 Check
   check [--strict] [--json]                 Validate + audit + doctor in one pass
   validate [--strict] [--json]              Content, frontmatter and local links
-  audit [--json]                            dist/ SEO/a11y basics + broken-link crawl
+  audit [--json] [--external]               dist/ SEO/a11y basics + broken-link crawl (+ external URLs)
   doctor [--json]                           Environment and project health
   smoke [--json]                            Quick end-to-end smoke tests
 
@@ -589,6 +589,10 @@ async function main() {
     const json = args.includes('--json');
     const { site } = await loadSite(siteDir);
     const report = auditDist(path.join(siteDir, 'dist'), site);
+    if (args.includes('--external')) {
+      const { checkExternalLinks } = require('./lib/audit');
+      report.issues.push(...await checkExternalLinks(report.externalLinks || []));
+    }
     if (json) console.log(JSON.stringify(report, null, 2));
     else if (!report.issues.length) console.log(`✅ Audit passed: ${report.files} HTML file(s) checked.`);
     else {

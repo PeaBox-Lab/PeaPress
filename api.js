@@ -45,8 +45,10 @@ module.exports = {
 
   /** Content/frontmatter/schema/link validation → { files, issues }. */
   validateSite: validateModule.validateSite,
-  /** Audit a built dist/ → { files, issues } (SEO/a11y/link crawl). */
+  /** Audit a built dist/ → { files, issues, externalLinks } (SEO/a11y/link crawl). */
   auditDist: auditModule.auditDist,
+  /** Opt-in external URL checker for audit externalLinks → warnings array. */
+  checkExternalLinks: auditModule.checkExternalLinks,
   /** Environment + project health checks → [{ level, name, detail }]. */
   doctor: doctorModule.doctor,
 

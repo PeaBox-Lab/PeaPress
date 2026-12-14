@@ -56,7 +56,7 @@ Output goes to `dist/` — deployable to any static host (Netlify, Vercel, Cloud
 | `peapress publish <target>` | Validate + build + audit + host config (netlify, vercel, github-pages, cloudflare-pages, firebase) |
 | `peapress multi [siteDir]` | Build multiple sites from sites.yaml |
 | `peapress validate [--strict] [--json]` | Content/frontmatter/link checks |
-| `peapress audit [--json]` | dist/ SEO/a11y + broken-link crawl |
+| `peapress audit [--json] [--external]` | dist/ SEO/a11y + broken-link crawl (+ external URLs with --external) |
 | `peapress doctor [--json]` | Environment/project health |
 | `peapress smoke [--json]` | Quick smoke tests |
 | `peapress search <query> [siteDir] [--limit N] [--json]` | Search the built site index |

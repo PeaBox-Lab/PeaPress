@@ -1,6 +1,7 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { auditDist } = require('../lib/audit');
+const http = require('http');
+const { auditDist, checkExternalLinks } = require('../lib/audit');
 const { tempDir, writeFile, cleanup } = require('./helpers');
 
 function page({ links = [], h1 = '<h1>Hi</h1>', jsonLd } = {}) {
@@ -25,6 +26,30 @@ function makeDist(files = {}) {
   for (const [rel, html] of Object.entries(files)) writeFile(dist, rel, html);
   return dist;
 }
+
+test('external link check flags only unreachable URLs (opt-in)', async (t) => {
+  const server = http.createServer((req, res) => {
+    if (req.url === '/ok') { res.writeHead(200); res.end('ok'); }
+    else { res.writeHead(404); res.end('no'); }
+  });
+  await new Promise((r) => server.listen(0, '127.0.0.1', r));
+  t.after(() => server.close());
+  const port = server.address().port;
+
+  const dist = makeDist({
+    'index.html': page({ links: [`http://127.0.0.1:${port}/ok`, `http://127.0.0.1:${port}/gone`] }),
+  });
+  t.after(() => cleanup(dist));
+
+  const report = auditDist(dist);
+  assert.ok(report.externalLinks.length >= 2);
+  assert.ok(!report.issues.some((i) => i.message.includes('External')));
+
+  const ext = await checkExternalLinks(report.externalLinks);
+  assert.equal(ext.length, 1);
+  assert.match(ext[0].message, /HTTP 404/);
+  assert.match(ext[0].message, /\/gone/);
+});
 
 test('passes a clean build with working internal links', (t) => {
   const dist = makeDist();
