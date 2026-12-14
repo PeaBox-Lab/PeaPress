@@ -1,18 +1,18 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>PeaPress CMS</title>
-  <script src="https://unpkg.com/@decaporg/decap-cms-core@latest/dist/decap-cms-core.js"></script>
-  <script src="https://unpkg.com/@decaporg/decap-cms-git-gateway@latest/dist/decap-cms-git-gateway.js"></script>
-  <script src="https://unpkg.com/@decaporg/decap-cms-github@latest/dist/decap-cms-github.js"></script>
+  <script src="https://unpkg.com/decap-cms@3/dist/decap-cms.js"></script>
 </head>
 <body>
+  <noscript><p style="font-family:sans-serif;padding:2rem">The PeaPress admin needs JavaScript. Content can also be edited directly as Markdown files in <code>src/</code>.</p></noscript>
   <script>
     CMS.init({
       backend: {
         name: 'github',
+        // TODO: point this at your repository (owner/name), e.g. 'you/my-site'.
         repo: 'YOUR_USERNAME/YOUR_REPO',
         branch: 'main',
         base_dir: '/src',
@@ -22,16 +22,17 @@
       collections: [
         {
           name: 'posts',
-          label: 'Posts',
+          label: 'Blog Posts',
           folder: 'src/blog',
           create: true,
           slug: '{{slug}}',
           fields: [
-            { name: 'title', label: 'Title', required: true },
-            { name: 'date', label: 'Date', required: true },
-            { name: 'tags', label: 'Tags', field: { type: 'list', required: false } },
-            { name: 'draft', label: 'Draft', field: { type: 'boolean', required: false } },
-            { name: 'body', label: 'Body', field: { type: 'markdown' } },
+            { name: 'title', label: 'Title', widget: 'string', required: true },
+            { name: 'date', label: 'Publish date', widget: 'datetime', required: true, dateFormat: 'YYYY-MM-DD' },
+            { name: 'description', label: 'Description (SEO + listings)', widget: 'string', required: false },
+            { name: 'tags', label: 'Tags', widget: 'list', required: false },
+            { name: 'draft', label: 'Draft (hidden from production)', widget: 'boolean', default: false, required: false },
+            { name: 'body', label: 'Body', widget: 'markdown', required: false },
           ],
         },
         {
@@ -41,9 +42,58 @@
           create: true,
           slug: '{{slug}}',
           fields: [
-            { name: 'title', label: 'Title', required: true },
-            { name: 'slug', label: 'Slug', required: true },
-            { name: 'body', label: 'Body', field: { type: 'markdown' } },
+            { name: 'title', label: 'Title', widget: 'string', required: true },
+            { name: 'slug', label: 'Slug (/path/) — optional, defaults to file path', widget: 'string', required: false },
+            { name: 'description', label: 'Description (SEO)', widget: 'string', required: false },
+            { name: 'draft', label: 'Draft (hidden from production)', widget: 'boolean', default: false, required: false },
+            { name: 'body', label: 'Body', widget: 'markdown', required: false },
+          ],
+        },
+        {
+          name: 'settings',
+          label: 'Site Settings',
+          files: [
+            {
+              name: 'site',
+              label: 'Site, SEO & Navigation',
+              file: 'src/_data/site.json',
+              fields: [
+                {
+                  name: 'site', label: 'Site', widget: 'object',
+                  fields: [
+                    { name: 'title', label: 'Site title', widget: 'string', required: false },
+                    { name: 'tagline', label: 'Tagline', widget: 'string', required: false },
+                    { name: 'author', label: 'Author', widget: 'string', required: false },
+                    { name: 'baseUrl', label: 'Public base URL (include sub-path, e.g. https://example.com/products/peapress)', widget: 'string', required: false },
+                    { name: 'languages', label: 'Languages (first = default)', widget: 'list', required: false },
+                    { name: 'themeToggle', label: 'Header light/dark toggle', widget: 'boolean', default: true, required: false },
+                    {
+                      name: 'nav', label: 'Header navigation links (empty = automatic)', widget: 'list', required: false,
+                      fields: [
+                        { name: 'label', label: 'Label', widget: 'string', required: true },
+                        { name: 'url', label: 'URL (/path/)', widget: 'string', required: true },
+                      ],
+                    },
+                    {
+                      name: 'comments', label: 'Blog comments (utterances — moderated on GitHub Issues)', widget: 'object', required: false,
+                      fields: [
+                        { name: 'provider', label: 'Provider', widget: 'select', options: ['', 'utterances'], required: false },
+                        { name: 'repo', label: 'GitHub repo (owner/name)', widget: 'string', required: false },
+                        { name: 'issueTerm', label: 'Issue term', widget: 'string', required: false, default: 'pathname' },
+                        { name: 'theme', label: 'Theme', widget: 'string', required: false, default: 'github-light' },
+                      ],
+                    },
+                    {
+                      name: 'analytics', label: 'Analytics scripts', widget: 'list', required: false,
+                      fields: [
+                        { name: 'src', label: 'Script URL', widget: 'string', required: true },
+                        { name: 'async', label: 'Load async', widget: 'boolean', default: true, required: false },
+                      ],
+                    },
+                  ],
+                },
+              ],
+            },
           ],
         },
       ],

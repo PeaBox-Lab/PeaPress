@@ -511,6 +511,51 @@ Parsed pages are cached in `.cache/parse-cache.json` (keyed by file
 mtime/size + parser options), so repeat builds skip Markdown rendering for
 unchanged files. Delete `.cache/` to force a cold build.
 
+### Programmatic API & MCP tools
+
+Everything the CLI does is also available as a library — `require('peapress/api')`
+from a project that depends on PeaPress:
+
+```js
+const peapress = require('peapress/api');
+
+const { site } = await peapress.loadSite('./my-site');   // config + _data + merged site
+const result = await peapress.build({ siteDir: './my-site', includeDrafts: false });
+const report = await peapress.validateSite('./my-site', { strict: true });
+const audit = peapress.auditDist('./my-site/dist', site);
+peapress.themes.listThemes('./my-site');                 // catalog + install state
+peapress.deploy.writeTargetConfig('./my-site', 'netlify', site, config);
+peapress.plugins.registerPlugin({ name: 'x', hooks: { 'build:after': (r) => r } });
+const parsed = await peapress.parseMarkdownFile('./my-site/src/post.md', './my-site');
+```
+
+The API re-exports the same modules the CLI uses (`build`, `loadSite`,
+`validateSite`, `auditDist`, `doctor`, themes, deploy, init, plugins,
+schemas, redirects) — no parallel implementation to drift.
+
+The MCP server (`peapress mcp`) exposes the same site data to AI tools:
+`list_pages`, `search`, paginated `get_page`, plus `site_info` (title,
+base URL/path, languages, theme, page count) and `list_collections`
+(per-collection page counts and URLs), and the `site://page/{slug}`
+resource template.
+
+### Admin interface (Decap CMS at /admin)
+
+The shipped admin (`static/admin/index.html`, copied into new sites)
+has three sections — point its GitHub backend `repo` at your repository
+first (see the TODO comment in the file):
+
+- **Blog Posts** — create/edit posts in `src/blog` (title, date,
+  description, tags, draft toggle, body).
+- **Pages** — create/edit pages anywhere under `src/`.
+- **Site Settings** — edits `src/_data/site.json`: SEO fields (title,
+  tagline, base URL incl. sub-path, languages), header navigation links
+  (`nav` — empty means automatic page-based menu), theme toggle,
+  comments provider/repo (utterances; moderation happens on GitHub
+  Issues) and analytics scripts.
+
+After saving in the CMS, rebuild (`peapress build`) to publish changes.
+
 ---
 
 *Generated with PeaPress*

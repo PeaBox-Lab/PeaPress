@@ -35,10 +35,14 @@
         <span>{{ site.title }}</span>
       </a>
       <nav class="site-nav" aria-label="Main navigation">
-        <a href="{{ site.basePath }}/"{% if page.url == '/' %} aria-current="page"{% endif %}>Home</a>
-        {% for p in collections.pages %}{% if p.url != '/' and p.url != '/search/' and p.url != '/blog/' %}<a href="{{ site.basePath }}{{ p.url }}"{% if page.url == p.url %} aria-current="page"{% endif %}>{{ p.title }}</a>{% endif %}{% endfor %}
-        {% if collections.posts and collections.posts.length %}<a href="{{ site.basePath }}/blog/"{% if page.url == '/blog/' %} aria-current="page"{% endif %}>Writing</a>{% endif %}
-        <a href="{{ site.basePath }}/search/"{% if page.url == '/search/' %} aria-current="page"{% endif %}>Search</a>
+        {% if site.nav and site.nav.length %}
+          {% for item in site.nav %}<a href="{{ site.basePath }}{{ item.url }}"{% if page.url == item.url %} aria-current="page"{% endif %}>{{ item.label }}</a>{% endfor %}
+        {% else %}
+          <a href="{{ site.basePath }}/"{% if page.url == '/' %} aria-current="page"{% endif %}>Home</a>
+          {% for p in collections.pages %}{% if p.url != '/' and p.url != '/search/' and p.url != '/blog/' %}<a href="{{ site.basePath }}{{ p.url }}"{% if page.url == p.url %} aria-current="page"{% endif %}>{{ p.title }}</a>{% endif %}{% endfor %}
+          {% if collections.posts and collections.posts.length %}<a href="{{ site.basePath }}/blog/"{% if page.url == '/blog/' %} aria-current="page"{% endif %}>Writing</a>{% endif %}
+          <a href="{{ site.basePath }}/search/"{% if page.url == '/search/' %} aria-current="page"{% endif %}>Search</a>
+        {% endif %}
         {% if site.themeToggle %}<pea-theme-toggle></pea-theme-toggle>{% endif %}
       </nav>
     </div>

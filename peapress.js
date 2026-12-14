@@ -346,12 +346,14 @@ async function main() {
     const fs = require('fs');
     const path = require('path');
     const { startMcpServer } = require('./lib/mcp-server');
+    const { loadSite } = require('./lib/site');
     const searchJson = path.join(siteDir, 'dist', 'search.json');
     let contentIndex = [];
     if (fs.existsSync(searchJson)) {
       contentIndex = JSON.parse(fs.readFileSync(searchJson, 'utf8')).entries || [];
     }
-    await startMcpServer(contentIndex);
+    const { site, config } = await loadSite(siteDir);
+    await startMcpServer(contentIndex, { site, theme: config.theme });
     return;
   }
   

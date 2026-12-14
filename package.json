@@ -1,6 +1,6 @@
 {
   "name": "peapress",
-  "version": "3.5.0",
+  "version": "3.6.0",
   "description": "A modern, AI/MCP-ready flat-file static site generator with themes, plugins, multi-site, and fast CLI DX",
   "engines": {
     "node": ">=18"
@@ -11,6 +11,7 @@
   },
   "files": [
     "peapress.js",
+    "api.js",
     "lib/",
     "templates/",
     "themes/",
@@ -37,7 +38,7 @@
     "docs": "node peapress.js build docs",
     "docs:check": "node peapress.js check docs",
     "test": "npm run test:unit && node peapress.js smoke",
-    "test:unit": "node --test test/ai.test.js test/audit.test.js test/cli.test.js test/components.test.js test/deploy.test.js test/parser.test.js test/config.test.js test/builder.test.js test/dev-server.test.js test/image.test.js test/plugins.test.js test/platform.test.js test/platform2.test.js test/production.test.js test/site.test.js test/themes.test.js test/validate.test.js",
+    "test:unit": "node --test test/ai.test.js test/api.test.js test/audit.test.js test/cli.test.js test/components.test.js test/deploy.test.js test/parser.test.js test/config.test.js test/builder.test.js test/dev-server.test.js test/image.test.js test/plugins.test.js test/platform.test.js test/platform2.test.js test/production.test.js test/site.test.js test/themes.test.js test/validate.test.js",
     "multi": "node peapress.js multi"
   },
   "keywords": [

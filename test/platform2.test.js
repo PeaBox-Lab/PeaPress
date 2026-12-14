@@ -130,4 +130,15 @@ test('MCP server answers tools/list and paginates get_page', { timeout: 20000 },
   assert.equal(parsed.offset, 0);
   assert.ok(parsed.totalChars > 20);
   assert.equal(parsed.nextOffset, 20);
+
+  const infoWait = waitFor(4);
+  send({ jsonrpc: '2.0', id: 4, method: 'tools/call', params: { name: 'site_info', arguments: {} } });
+  const info = JSON.parse((await infoWait).result.content[0].text);
+  assert.equal(typeof info.title, 'string');
+  assert.ok(Array.isArray(info.languages));
+
+  const collWait = waitFor(5);
+  send({ jsonrpc: '2.0', id: 5, method: 'tools/call', params: { name: 'list_collections', arguments: {} } });
+  const colls = JSON.parse((await collWait).result.content[0].text).collections;
+  assert.ok(Object.keys(colls).length >= 1);
 });

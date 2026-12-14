@@ -4,6 +4,19 @@ All notable changes to PeaPress are documented here. Versions follow
 [major.minor.patch](https://semver.org): minor = new capability,
 patch = fixes.
 
+## 3.6.0 — Developer API, MCP tools & admin sections
+
+- Programmatic API at `peapress/api`: build, loadSite, parse, validate,
+  audit, doctor, themes, deploy, init, plugins, schemas, redirects —
+  the same modules the CLI uses.
+- MCP server gains `site_info` and `list_collections` tools; the CLI
+  passes merged site data in.
+- Admin (Decap) upgraded: pinned bundle, proper widgets, Blog Posts and
+  Pages management, and a Site Settings section for SEO fields,
+  header navigation links (`site.nav`, honored by the starter header),
+  comments provider/repo and analytics.
+- Starter header nav is data-driven when `site.nav` is set.
+
 ## 3.5.0 — Five new themes
 
 - Sunset, Ocean, Forest, Paper and Graphite join the bundled catalog
